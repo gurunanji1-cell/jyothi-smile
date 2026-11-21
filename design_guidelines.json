@@ -1,0 +1,157 @@
+{
+  "app_type": "hybrid_fullstack",
+  "theme_overview": "Premium, trustworthy dental clinic offering a dual-experience: a luxury, calming marketing website (using teal, light blue, and white) and a high-efficiency, clinical admin dashboard (using slate and true blue, strictly avoiding teal).",
+  "typography": {
+    "marketing": {
+      "headings": {
+        "fontFamily": "'Cormorant Garamond', serif",
+        "weights": ["300", "500", "600"],
+        "usage": "H1, H2, H3. Highly elegant, conveys premium 20+ years experience. Apply tracking-tighter for sizes > 32px."
+      },
+      "body": {
+        "fontFamily": "'Manrope', sans-serif",
+        "weights": ["400", "500"],
+        "usage": "Paragraphs, lists, form inputs. Left aligned for readability."
+      },
+      "accent": {
+        "fontFamily": "'Outfit', sans-serif",
+        "weights": ["600"],
+        "usage": "Overlines, labels, small buttons. Use uppercase + wide tracking (tracking-[0.2em])."
+      }
+    },
+    "dashboard": {
+      "headings": {
+        "fontFamily": "'Manrope', sans-serif",
+        "weights": ["600", "700"],
+        "usage": "Page titles, widget headers, table headers. Clean and professional."
+      },
+      "body": {
+        "fontFamily": "'Manrope', sans-serif",
+        "weights": ["400", "500"],
+        "usage": "Data tables, numbers, interface text."
+      }
+    }
+  },
+  "colors": {
+    "marketing": {
+      "primary": "#0F766E",
+      "primary_hover": "#115E59",
+      "secondary": "#E0F2FE",
+      "background": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "text": "#0F172A",
+      "accent": "#0284C7"
+    },
+    "dashboard": {
+      "primary": "#2563EB",
+      "background": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "text": "#1E293B",
+      "border": "#E2E8F0",
+      "status": {
+        "new": "#3B82F6",
+        "contacted": "#F59E0B",
+        "converted": "#10B981",
+        "closed": "#64748B"
+      },
+      "forbidden_colors": ["#1B93A4", "Teal", "Teal Green", "Teal Blue", "#0F766E", "#115E59"]
+    }
+  },
+  "visual_enhancers": {
+    "marketing": {
+      "surfaces": "Glassmorphism for sticky header (backdrop-blur-xl bg-white/70, 1px solid border-white/40). Soft, diffuse shadows for service cards.",
+      "borders": "Very subtle 1px border-slate-200 on standard cards to create depth.",
+      "hero_overlay": "Gradient overlay from bg-black/50 via-black/20 to-transparent to ensure text contrast while keeping the clinic image bright. NEVER use full transparent header over images."
+    },
+    "dashboard": {
+      "surfaces": "Flat solid surfaces. NO glassmorphism to prevent visual refraction of data.",
+      "borders": "Grid borders approach for data density. Subtle border-border on items.",
+      "shadows": "Minimalist shadow-sm for active widgets, mostly relying on borders."
+    }
+  },
+  "grids_and_layouts": {
+    "marketing": {
+      "spacing": "Generous spacing. Use p-12, py-24, gap-12 to create breathing room. Never cram elements. Sections should feel airy.",
+      "hero": "Asymmetrical layout. Large serif headline left-aligned, overlapping an elegant dental image on the right or set as a wide hero banner with clear text separation.",
+      "services": "Bento Grid (Tetris Mode): col-span-4 row-span-2 for featured services, col-span-4 row-span-1 for standard. gap-8."
+    },
+    "dashboard": {
+      "spacing": "Tight, dense spacing. p-4, p-6, gap-4.",
+      "layout": "Sidebar navigation (fixed) with main content area. High Density Grid (grid-cols-1 md:grid-cols-4) for stats."
+    }
+  },
+  "components": {
+    "marketing": {
+      "buttons": "Pill-shaped (rounded-full) for primary CTAs (Book Appointment, WhatsApp). Interactive hover states (-translate-y-1, shadow-lg).",
+      "navigation": "Visible desktop nav. Logo left, links center, Book/Language toggle right. Sticky header.",
+      "chatbot": "Floating bottom right widget. Pill or circular icon. High contrast to background to prompt leads."
+    },
+    "dashboard": {
+      "buttons": "Subtle roundness (rounded-md). Functional.",
+      "tables": "Shadcn UI table component. Striped or bordered rows. Clear status badges for leads.",
+      "forms": "Shadcn UI form components for editing content, CRUD operations on Testimonials/Gallery."
+    }
+  },
+  "motion": {
+    "marketing": "Parallax on hero image using framer-motion. Smooth staggered entrance for the 12 Dental Services grid. Hover lift on cards.",
+    "dashboard": "Minimalist. Micro-interactions for button clicks and row hovers. No bouncy animations.",
+    "universal": "Respect prefers-reduced-motion."
+  },
+  "accessibility": {
+    "contrast": "APCA minimum 4.5:1 for normal text, 3:1 for large. Text shadows over images where needed.",
+    "focus": "Clear focus rings (focus:ring-2 focus:ring-primary focus:ring-offset-2).",
+    "test_ids": "MUST include data-testid on all interactive elements (e.g., data-testid='book-appointment-btn', data-testid='leads-table-row', data-testid='lang-toggle')."
+  },
+  "media": {
+    "image_urls": {
+      "hero_interior": {
+        "url": "https://images.pexels.com/photos/6809652/pexels-photo-6809652.jpeg",
+        "description": "Clean, premium dental office with modern equipment.",
+        "category": "Hero Background / Gallery"
+      },
+      "dentist_working": {
+        "url": "https://images.pexels.com/photos/19879741/pexels-photo-19879741.jpeg",
+        "description": "Female dentist performing procedure in bright clinic.",
+        "category": "Dentist Highlight / About"
+      },
+      "happy_patient": {
+        "url": "https://images.pexels.com/photos/11928561/pexels-photo-11928561.jpeg",
+        "description": "Smiling young woman showing perfect dental health.",
+        "category": "Testimonials / Why Choose Us"
+      },
+      "dental_exam": {
+        "url": "https://images.pexels.com/photos/3845744/pexels-photo-3845744.jpeg",
+        "description": "Patient holding mirror during check-up.",
+        "category": "12 Dental Services / Contact"
+      }
+    }
+  },
+  "instructions_to_main_agent": [
+    "Install required dependencies: framer-motion, lucide-react, sonner, and necessary shadcn components. Work with .js/.jsx files.",
+    "Add @import url for Google Fonts: 'Cormorant Garamond', 'Manrope', and 'Outfit' in /app/frontend/src/index.css.",
+    "Set up routing with separate layouts: PublicLayout (with Header/Footer) and AdminLayout (with Sidebar).",
+    "Implement an English + Kannada language toggle context wrapping the app, allowing dynamic text changes on the public site.",
+    "Ensure the dashboard strictly uses Blue/Slate and NEVER Teal. The marketing side uses Teal/Light Blue/White.",
+    "Build the public Appointment Booking form (Name, Mobile, Email optional, Date, Time, Treatment) with robust validation and success toast (sonner).",
+    "Develop the Admin Dashboard (protected layout) with a Leads Table (New/Contacted/Converted/Closed status badges), stats overview, and CSV export functionality.",
+    "Implement the floating AI chatbot widget on every public page for FAQs and lead collection.",
+    "Apply generous padding (p-12 to p-24) on the marketing pages to avoid cramping. Use dense padding (p-4 to p-6) in the dashboard.",
+    "Add data-testid attributes to all critical user interaction points to pass testing validations.",
+    "Integrate WhatsApp click-to-contact buttons effectively on both Public Hero and Admin sections."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) for floating marketing headers.",
+    "You MUST NOT apply universal transition (e.g., transition: all). Add transitions for specific properties.",
+    "You MUST NOT center align the app container. Do not add .App { text-align: center; }.",
+    "Always use modern button styles (pill-shaped for marketing, rounded-md for admin).",
+    "NEVER use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 etc for icons. Use lucide-react.",
+    "Every interaction needs micro-animations - hover states, transitions, entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, custom cursors, and selection states separate good from extraordinary.",
+    "Use sonner for toasts, located in /app/frontend/src/components/ui/sonner.jsx or equivalent js file path."
+  ]
+}

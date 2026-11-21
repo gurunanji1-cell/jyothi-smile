@@ -1,56 +1,57 @@
-import { useEffect } from "react";
-import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+import { Toaster } from "@/components/ui/sonner";
+import ClerkAuthProvider from "@/components/auth/ClerkAuthProvider";
+import { LangProvider, SiteProvider } from "@/context/AppContext";
+import PublicLayout from "@/components/site/PublicLayout";
+import Home from "@/pages/Home";
+import About from "@/pages/About";
+import Services from "@/pages/Services";
+import { Gallery, Testimonials } from "@/pages/GalleryTestimonials";
+import { FAQ, Contact, Book, Privacy } from "@/pages/InfoPages";
+import { SignInPage, SignUpPage } from "@/pages/AuthPages";
+import AdminLayout from "@/admin/AdminLayout";
+import Overview from "@/admin/Overview";
+import Leads from "@/admin/Leads";
+import Appointments from "@/admin/Appointments";
+import WebsiteSettings from "@/admin/WebsiteSettings";
+import { GalleryAdmin, TestimonialsAdmin, UsersAdmin } from "@/admin/ContentAdmin";
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <LangProvider>
+      <SiteProvider>
+        <BrowserRouter>
+          <ClerkAuthProvider>
+            <Routes>
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/testimonials" element={<Testimonials />} />
+                <Route path="/faq" element={<FAQ />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/book" element={<Book />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="*" element={<Home />} />
+              </Route>
+              <Route path="/sign-in/*" element={<SignInPage />} />
+              <Route path="/sign-up/*" element={<SignUpPage />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<Overview />} />
+                <Route path="leads" element={<Leads />} />
+                <Route path="appointments" element={<Appointments />} />
+                <Route path="website" element={<WebsiteSettings />} />
+                <Route path="gallery" element={<GalleryAdmin />} />
+                <Route path="testimonials" element={<TestimonialsAdmin />} />
+                <Route path="users" element={<UsersAdmin />} />
+              </Route>
+            </Routes>
+          </ClerkAuthProvider>
+        </BrowserRouter>
+        <Toaster position="top-right" richColors />
+      </SiteProvider>
+    </LangProvider>
   );
 }
 

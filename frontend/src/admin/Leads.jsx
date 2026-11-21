@@ -1,0 +1,75 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { Search } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { useAdminApi, PageHeader, StatusBadge, WhatsAppBtn, ExportButton, fmtDate } from "@/admin/shared";
+
+const STATUSES = ["new", "contacted", "converted", "closed"];
+
+export default function Leads() {
+  const api = useAdminApi();
+  const [rows, setRows] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [q, setQ] = useState("");
+  const load = useCallback(() => api("get", "/admin/leads").then(setRows).catch(() => toast.error("Could not load leads")), [api]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const update = async (id, status) => {
+    try {
+      const doc = await api("patch", `/admin/leads/${id}`, { status });
+      setRows((r) => r.map((x) => (x.id === id ? doc : x)));
+      toast.success(`Status set to ${status}`);
+    } catch {
+      toast.error("Update failed");
+    }
+  };
+
+  const shown = useMemo(() => (rows || []).filter((r) =>
+    (filter === "all" || r.status === filter) &&
+    (!q || `${r.name} ${r.mobile} ${r.treatment}`.toLowerCase().includes(q.toLowerCase()))), [rows, filter, q]);
+
+  return (
+    <>
+      <PageHeader title="Leads & Enquiries" sub="Every enquiry from the website booking form and the chatbot."><ExportButton kind="leads" /></PageHeader>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1"><Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, mobile or treatment" className="pl-9" data-testid="leads-search-input" /></div>
+        <Select value={filter} onValueChange={setFilter}>
+          <SelectTrigger className="sm:w-44" data-testid="leads-status-filter"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectItem value="all">All statuses</SelectItem>{STATUSES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <Table data-testid="leads-table">
+          <TableHeader><TableRow className="bg-slate-50">
+            <TableHead>Patient</TableHead><TableHead>Mobile</TableHead><TableHead>Enquiry date</TableHead><TableHead>Treatment</TableHead>
+            <TableHead>Request</TableHead><TableHead>Source</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Contact</TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            {shown.map((r) => (
+              <TableRow key={r.id} data-testid="leads-table-row">
+                <TableCell className="font-medium text-slate-900">{r.name}{r.notes && <p className="max-w-[16rem] truncate text-xs font-normal text-slate-500" title={r.notes}>{r.notes}</p>}</TableCell>
+                <TableCell className="whitespace-nowrap">{r.mobile}</TableCell>
+                <TableCell className="whitespace-nowrap text-sm text-slate-600">{fmtDate(r.created_at)}</TableCell>
+                <TableCell>{r.treatment}</TableCell>
+                <TableCell className="whitespace-nowrap text-sm capitalize">{r.request_type}{r.preferred_date && <span className="block text-xs text-slate-500">{r.preferred_date} {r.preferred_time}</span>}</TableCell>
+                <TableCell className="text-sm capitalize">{r.source}</TableCell>
+                <TableCell>
+                  <Select value={r.status} onValueChange={(v) => update(r.id, v)}>
+                    <SelectTrigger className="h-8 w-36 border-0 bg-transparent p-0 shadow-none" data-testid={`lead-status-select-${r.id}`}><StatusBadge status={r.status} /></SelectTrigger>
+                    <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s} className="capitalize" data-testid={`lead-status-option-${s}`}>{s}</SelectItem>)}</SelectContent>
+                  </Select>
+                </TableCell>
+                <TableCell className="text-right"><WhatsAppBtn mobile={r.mobile} name={r.name} testid={`lead-whatsapp-${r.id}`} /></TableCell>
+              </TableRow>
+            ))}
+            {rows && !shown.length && <TableRow><TableCell colSpan={8} className="py-10 text-center text-slate-500">No enquiries found.</TableCell></TableRow>}
+          </TableBody>
+        </Table>
+      </div>
+    </>
+  );
+}
