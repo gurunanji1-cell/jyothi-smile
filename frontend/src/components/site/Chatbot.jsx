@@ -26,7 +26,8 @@ const Bubble = ({ role, children }) => (
 
 const LeadForm = ({ initialType, onDone }) => {
   const { t } = useLang();
-  const [f, setF] = useState({ treatment: "", name: "", mobile: "", preferred_date: "", preferred_time: "", request_type: initialType || "appointment" });
+  const { settings } = useSite();
+  const [f, setF] = useState({ treatment: "", doctor_preference: "", name: "", mobile: "", preferred_date: "", preferred_time: "", request_type: initialType || "appointment" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k) => (v) => setF((p) => ({ ...p, [k]: typeof v === "string" ? v : v.target.value }));
@@ -37,8 +38,8 @@ const LeadForm = ({ initialType, onDone }) => {
     if (f.request_type === "appointment" && (!f.preferred_date || !f.preferred_time)) return setErr(t("err_required"));
     setBusy(true);
     try {
-      await http.post("/chat/lead", { ...f, mobile: f.mobile.replace(/[\s-]/g, ""), session_id: sessionId() });
-      onDone();
+      const { data } = await http.post("/chat/lead", { ...f, doctor_preference: f.doctor_preference || "No preference", mobile: f.mobile.replace(/[\s-]/g, ""), session_id: sessionId() });
+      onDone(data.summary);
     } catch {
       setErr(t("err_generic"));
     }
@@ -53,7 +54,12 @@ const LeadForm = ({ initialType, onDone }) => {
       <p className="font-accent text-[11px] uppercase tracking-[0.2em] text-teal-800">{t("lead_title")}</p>
       <p className="text-xs text-slate-600">{t("lead_type")}</p>
       <div className="flex gap-2">{typeBtn("callback", t("lead_callback"))}{typeBtn("appointment", t("lead_appointment"))}</div>
+      <p className="text-xs text-slate-600">{t("f_speciality")}</p>
       <TreatmentSelect value={f.treatment} onChange={set("treatment")} testid="chat-lead-treatment" />
+      <select value={f.doctor_preference} onChange={set("doctor_preference")} className="h-10 w-full rounded-md border border-input bg-white px-2 text-sm" data-testid="chat-lead-doctor" aria-label={t("f_doctor")}>
+        <option value="">{t("f_doctor")}: {t("no_pref")}</option>
+        {settings?.dentist_name && <option value={settings.dentist_name}>{settings.dentist_name}</option>}
+      </select>
       <Input placeholder={t("f_name")} value={f.name} onChange={set("name")} className="h-10 bg-white" data-testid="chat-lead-name" />
       <Input placeholder={t("f_mobile")} value={f.mobile} onChange={set("mobile")} inputMode="tel" className="h-10 bg-white" data-testid="chat-lead-mobile" />
       <div className="grid grid-cols-2 gap-2">
@@ -140,7 +146,7 @@ export default function Chatbot() {
 
   return (
     <>
-      <button onClick={() => setOpen(!open)} data-testid="chatbot-toggle-btn" aria-label="Open chat"
+      <button onClick={() => setOpen(!open)} data-testid="chatbot-toggle-btn" aria-label="Chat with Meera"
         className="fixed bottom-5 right-5 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-teal-700 text-white shadow-[0_12px_40px_-8px_rgba(15,118,110,0.7)] transition-transform hover:scale-105">
         {open ? <X className="h-7 w-7" /> : <MessageSquareText className="h-7 w-7" />}
         {!open && <span className="absolute right-1 top-1 h-3 w-3 animate-pulse rounded-full bg-sky-300 ring-2 ring-white" />}
@@ -151,7 +157,7 @@ export default function Chatbot() {
           <div className="flex shrink-0 items-center justify-between bg-teal-700 px-5 py-4 text-white">
             <div>
               <p className="font-display text-xl leading-tight">{t("chat_title")}</p>
-              <p className="text-[11px] text-teal-100">Trupti Dental Clinic</p>
+              <p className="text-[11px] text-teal-100">{t("chat_sub")}</p>
             </div>
             <a href={waLink(settings?.whatsapp, "Hello Trupti Dental Clinic, I have an enquiry.")} target="_blank" rel="noreferrer" data-testid="chat-whatsapp-btn"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white hover:brightness-105"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>
@@ -159,10 +165,16 @@ export default function Chatbot() {
           <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" data-testid="chat-messages">
             <Bubble role="bot"><span data-testid="chat-greeting">{t("chat_greeting")}</span></Bubble>
             {msgs.map((m, i) => <Bubble key={i} role={m.role}>{m.text || <span className="inline-flex gap-1"><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:120ms]" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:240ms]" /></span>}</Bubble>)}
-            {form && <LeadForm key={form} initialType={form} onDone={() => { setForm(null); setThanks(true); }} />}
+            {form && <LeadForm key={form} initialType={form} onDone={(s) => { setForm(null); setThanks(s || true); }} />}
             {thanks && (
-              <div className="flex gap-2 rounded-2xl bg-teal-50 p-4 text-sm text-teal-900" data-testid="chat-lead-thanks">
-                <CheckCircle2 className="h-5 w-5 shrink-0" /> {t("lead_thanks")}
+              <div className="rounded-2xl bg-teal-50 p-4 text-sm text-teal-900" data-testid="chat-lead-thanks">
+                <p className="flex gap-2"><CheckCircle2 className="h-5 w-5 shrink-0" /> {t("lead_thanks")}</p>
+                {typeof thanks === "string" && (
+                  <div className="mt-3 rounded-xl bg-white p-3 text-xs text-slate-700" data-testid="chat-lead-summary">
+                    <p className="mb-1 font-accent uppercase tracking-[0.15em] text-teal-700">{t("lead_summary")}</p>
+                    <p className="whitespace-pre-line">{thanks}</p>
+                  </div>
+                )}
               </div>
             )}
           </div>

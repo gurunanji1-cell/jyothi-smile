@@ -83,7 +83,7 @@ export default function Appointments() {
                 <TableCell className="font-medium text-slate-900">{r.name}{r.email && <span className="block text-xs font-normal text-slate-500">{r.email}</span>}</TableCell>
                 <TableCell className="whitespace-nowrap">{r.mobile}</TableCell>
                 <TableCell className="whitespace-nowrap">{r.preferred_date}<span className="block text-xs text-slate-500">{r.preferred_time}</span></TableCell>
-                <TableCell>{r.treatment}{r.notes && <p className="max-w-[14rem] truncate text-xs text-slate-500" title={r.notes}>{r.notes}</p>}</TableCell>
+                <TableCell>{r.treatment}{r.doctor_preference && <span className="block text-xs text-slate-500">Doctor: {r.doctor_preference}</span>}{r.notes && <p className="max-w-[14rem] truncate text-xs text-slate-500" title={r.notes}>{r.notes}</p>}</TableCell>
                 <TableCell className="whitespace-nowrap text-sm text-slate-600">{fmtDate(r.created_at)}<span className="block text-xs capitalize text-slate-400">{r.source}</span></TableCell>
                 <TableCell><StatusBadge status={r.status} testid={`appt-status-${r.id}`} /></TableCell>
                 <TableCell>

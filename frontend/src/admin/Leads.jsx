@@ -62,10 +62,10 @@ export default function Leads() {
           <TableBody>
             {shown.map((r) => (
               <TableRow key={r.id} data-testid="leads-table-row">
-                <TableCell className="font-medium text-slate-900">{r.name}{r.notes && <p className="max-w-[16rem] truncate text-xs font-normal text-slate-500" title={r.notes}>{r.notes}</p>}</TableCell>
+                <TableCell className="font-medium text-slate-900">{r.name}{(r.summary || r.notes) && <p className="mt-1 max-w-[22rem] whitespace-pre-line text-xs font-normal leading-snug text-slate-500" title={r.notes} data-testid={`lead-summary-${r.id}`}>{r.summary || r.notes}</p>}</TableCell>
                 <TableCell className="whitespace-nowrap">{r.mobile}</TableCell>
                 <TableCell className="whitespace-nowrap text-sm text-slate-600">{fmtDate(r.created_at)}</TableCell>
-                <TableCell>{r.treatment}</TableCell>
+                <TableCell>{r.treatment}{r.doctor_preference && <span className="block text-xs text-slate-500">Doctor: {r.doctor_preference}</span>}</TableCell>
                 <TableCell className="whitespace-nowrap text-sm capitalize">{r.request_type}{r.preferred_date && <span className="block text-xs text-slate-500">{r.preferred_date} {r.preferred_time}</span>}</TableCell>
                 <TableCell className="text-sm capitalize">{r.source}</TableCell>
                 <TableCell>

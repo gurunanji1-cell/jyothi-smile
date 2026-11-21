@@ -374,12 +374,41 @@ class ChatLeadIn(BaseModel):
     preferred_date: str = Field(default="", max_length=20)
     preferred_time: str = Field(default="", max_length=30)
     request_type: Literal["callback", "appointment"]
+    doctor_preference: str = Field(default="", max_length=120)
     session_id: str = Field(default="", max_length=64)
+
+
+def _template_summary(d: dict, source: str, request_type: str) -> str:
+    slot = " ".join(x for x in [d.get("preferred_date"), d.get("preferred_time")] if x) or "no preferred slot given"
+    doc = d.get("doctor_preference") or "no doctor preference"
+    return (f"{d['name']} ({d['mobile']}) requested a {request_type} via {source} for {d['treatment']}.\n"
+            f"Preferred: {slot}; {doc}. Needs a call from the clinic team to confirm.")
+
+
+async def make_summary(d: dict, source: str, request_type: str, session_id: str = "") -> str:
+    fallback = _template_summary(d, source, request_type)
+    msgs = await db.chat_messages.find({"session_id": session_id}, {"_id": 0}).sort("created_at", -1).to_list(10) if session_id else []
+    if not msgs:
+        return fallback
+    transcript = "\n".join(f"{m['role']}: {m['text'][:400]}" for m in reversed(msgs))
+    prompt = (f"Request details: {fallback}\nNotes: {d.get('notes', '')}\n\nRecent chat:\n{transcript}\n\n"
+              "Write a concise 2-3 line summary in English for clinic staff: who, what treatment/speciality, "
+              "callback or appointment, preferred date/time, doctor preference, and any key concern the visitor mentioned. "
+              "Plain text, no diagnosis, no advice, no markdown.")
+    try:
+        llm = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=f"sum-{new_id()}",
+                      system_message="You summarise dental clinic enquiries for front-desk staff.").with_model(*CHAT_MODEL)
+        text = await asyncio.wait_for(llm.send_message(UserMessage(text=prompt)), timeout=20)
+        return (text or "").strip()[:600] or fallback
+    except Exception as exc:
+        logger.error("summary error: %s", exc)
+        return fallback
 
 
 async def _create_lead(data: dict, source: str, request_type: str, appointment_id: str = "") -> dict:
     lead = {"id": new_id(), "name": data["name"].strip(), "mobile": data["mobile"].strip(),
             "email": data.get("email") or "", "treatment": data["treatment"],
+            "doctor_preference": data.get("doctor_preference", ""), "summary": data.get("summary", ""),
             "preferred_date": data.get("preferred_date", ""), "preferred_time": data.get("preferred_time", ""),
             "request_type": request_type, "source": source, "status": "new", "notes": data.get("notes", ""),
             "appointment_id": appointment_id, "created_at": now_iso()}
@@ -392,6 +421,7 @@ async def _create_appointment(data: dict, source: str) -> dict:
     appt = {"id": new_id(), "name": data["name"].strip(), "mobile": data["mobile"].strip(),
             "email": data.get("email") or "", "preferred_date": data.get("preferred_date", ""),
             "preferred_time": data.get("preferred_time", ""), "treatment": data["treatment"],
+            "doctor_preference": data.get("doctor_preference", ""), "summary": data.get("summary", ""),
             "notes": data.get("notes", ""), "status": "pending", "source": source, "created_at": now_iso()}
     await db.appointments.insert_one(appt)
     appt.pop("_id", None)
@@ -400,19 +430,21 @@ async def _create_appointment(data: dict, source: str) -> dict:
 
 @api.post("/appointments", dependencies=[Depends(throttle(10))])
 async def book_appointment(body: AppointmentIn):
-    appt = await _create_appointment(body.model_dump(), "website")
-    await _create_lead(body.model_dump(), "website", "appointment", appt["id"])
+    data = {**body.model_dump(), "summary": _template_summary(body.model_dump(), "website", "appointment")}
+    appt = await _create_appointment(data, "website")
+    await _create_lead(data, "website", "appointment", appt["id"])
     return {"ok": True, "id": appt["id"]}
 
 
 @api.post("/chat/lead", dependencies=[Depends(throttle(10))])
 async def chat_lead(body: ChatLeadIn):
     data = body.model_dump()
+    data["summary"] = await make_summary(data, "chatbot (Meera)", body.request_type, body.session_id)
     appt_id = ""
     if body.request_type == "appointment":
         appt_id = (await _create_appointment(data, "chatbot"))["id"]
     lead = await _create_lead(data, "chatbot", body.request_type, appt_id)
-    return {"ok": True, "id": lead["id"]}
+    return {"ok": True, "id": lead["id"], "summary": data["summary"]}
 
 
 @api.get("/admin/stats")
@@ -502,15 +534,15 @@ def _csv(rows: list, fields: list, filename: str) -> Response:
 @api.get("/admin/export/leads")
 async def export_leads(_: dict = Depends(admin_only)):
     rows = await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(10000)
-    return _csv(rows, ["created_at", "name", "mobile", "email", "treatment", "request_type", "preferred_date",
-                       "preferred_time", "source", "status", "notes"], "leads.csv")
+    return _csv(rows, ["created_at", "name", "mobile", "email", "treatment", "doctor_preference", "request_type", "preferred_date",
+                       "preferred_time", "source", "status", "summary", "notes"], "leads.csv")
 
 
 @api.get("/admin/export/appointments")
 async def export_appointments(_: dict = Depends(admin_only)):
     rows = await db.appointments.find({}, {"_id": 0}).sort("created_at", -1).to_list(10000)
-    return _csv(rows, ["created_at", "name", "mobile", "email", "treatment", "preferred_date", "preferred_time",
-                       "status", "source", "notes"], "appointments.csv")
+    return _csv(rows, ["created_at", "name", "mobile", "email", "treatment", "doctor_preference", "preferred_date", "preferred_time",
+                       "status", "source", "summary", "notes"], "appointments.csv")
 
 
 # ---------- Chatbot ----------
@@ -529,7 +561,7 @@ async def build_system_prompt(lang: str) -> str:
     svc = "\n".join(f"- {x['title_en']}: {x['desc_en']}" for x in services)
     timings = "\n".join(f"- {t['days']}: {t['hours']}" for t in s["timings"])
     language = "Kannada" if lang == "kn" else "English"
-    return f"""You are the friendly front-desk assistant for {s['clinic_name']}, a dental clinic in Kalaburagi, Karnataka, India.
+    return f"""You are Meera, the friendly virtual front-desk assistant for {s['clinic_name']}, a dental clinic in Kalaburagi, Karnataka, India. Introduce yourself as Meera when greeting.
 Reply in {language} (if the visitor writes in another language, reply in theirs). Keep replies short: 1-4 sentences, plain text, no markdown headings.
 
 APPROVED CLINIC INFORMATION (use only this; never invent facts, prices, qualifications, awards, offers or facilities):
@@ -543,11 +575,12 @@ Services:
 {svc}
 
 RULES:
-- Never diagnose conditions, interpret symptoms, or recommend/name medicines or home remedies. For any clinical or pain question, say kindly that the dentist will need to examine them and offer to book a visit. For severe swelling, heavy bleeding, trauma or difficulty breathing, advise contacting the clinic by phone immediately or visiting the nearest emergency service.
-- If something is not in the approved information (e.g. prices), say the clinic team will confirm it and offer a callback.
-- Any value written inside [square brackets] is an unconfirmed placeholder: never state it as fact; say the clinic team will confirm that detail by phone or WhatsApp.
-- Ask what dental treatment they need when relevant. When the visitor wants to book, asks for a callback, or shares intent to visit, end your reply with the exact token [SHOW_FORM] so the website can show a short booking form (name, mobile, treatment, preferred date/time, callback or appointment). Do not collect phone numbers inside the chat text yourself.
-- Never claim an appointment is confirmed; the clinic confirms by phone/WhatsApp."""
+- Welcome visitors warmly and ask which speciality/treatment they need (from the Services list) if they have not said so.
+- Answer ONLY from the approved clinic information above. Never diagnose, interpret symptoms, prescribe, name medicines or home remedies, or give treatment advice. For any medical question say a doctor must be consulted, and offer to book a visit. For severe swelling, heavy bleeding, trauma or difficulty breathing, advise calling the clinic immediately or visiting the nearest emergency service.
+- For anything outside the approved information (prices, insurance, doctor availability, specific slots, etc.), say the clinic team will call them back, and end with [SHOW_FORM].
+- Never invent or promise doctor availability, and never confirm an appointment. Requests are only requests; the clinic team calls to confirm.
+- Any value written inside [square brackets] is an unconfirmed placeholder: never state it as fact; say the clinic team will confirm that detail.
+- When the visitor wants to book, asks for a callback, or shares intent to visit, end your reply with the exact token [SHOW_FORM] so the website shows a short form (name, phone, speciality, doctor preference, preferred date/time, callback or appointment). Do not collect phone numbers inside the chat text yourself."""
 
 
 @api.post("/chat", dependencies=[Depends(throttle(40))])
