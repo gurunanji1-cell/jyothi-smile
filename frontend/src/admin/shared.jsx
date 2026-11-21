@@ -35,7 +35,7 @@ export const WhatsAppBtn = ({ mobile, name, testid }) => {
   const num = (mobile || "").replace(/\D/g, "");
   const full = num.length === 10 ? `91${num}` : num;
   return (
-    <a href={waLink(full, `Hello ${name || ""}, this is Jyothi Dental Clinic regarding your enquiry.`)} target="_blank" rel="noreferrer" data-testid={testid}
+    <a href={waLink(full, `Hello ${name || ""}, this is Trupti Dental Clinic regarding your enquiry.`)} target="_blank" rel="noreferrer" data-testid={testid}
       className="inline-flex items-center gap-1 rounded-md bg-[#25D366] px-2.5 py-1.5 text-xs font-semibold text-white hover:brightness-95" title="Chat on WhatsApp">
       <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
     </a>
@@ -60,7 +60,7 @@ export function ExportButton({ kind }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `jyothi-${kind}-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `trupti-${kind}-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {

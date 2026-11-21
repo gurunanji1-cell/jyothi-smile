@@ -32,7 +32,7 @@ export function Gallery() {
         <div className="columns-1 gap-5 sm:columns-2 lg:columns-3" data-testid="gallery-grid">
           {items?.map((g) => (
             <button key={g.id} onClick={() => setActive(g)} data-testid="gallery-item" className="mb-5 block w-full overflow-hidden rounded-3xl">
-              <img src={imageUrl(g.image_id)} alt={g.caption || "Jyothi Dental Clinic"} loading="lazy" className="w-full transition-transform duration-500 hover:scale-105" />
+              <img src={imageUrl(g.image_id)} alt={g.caption || "Trupti Dental Clinic"} loading="lazy" className="w-full transition-transform duration-500 hover:scale-105" />
               {g.caption && <p className="bg-white px-1 pt-2 text-left text-sm text-slate-600">{g.caption}</p>}
             </button>
           ))}

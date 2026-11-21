@@ -151,9 +151,9 @@ export default function Chatbot() {
           <div className="flex shrink-0 items-center justify-between bg-teal-700 px-5 py-4 text-white">
             <div>
               <p className="font-display text-xl leading-tight">{t("chat_title")}</p>
-              <p className="text-[11px] text-teal-100">Jyothi Dental Clinic</p>
+              <p className="text-[11px] text-teal-100">Trupti Dental Clinic</p>
             </div>
-            <a href={waLink(settings?.whatsapp, "Hello Jyothi Dental Clinic, I have an enquiry.")} target="_blank" rel="noreferrer" data-testid="chat-whatsapp-btn"
+            <a href={waLink(settings?.whatsapp, "Hello Trupti Dental Clinic, I have an enquiry.")} target="_blank" rel="noreferrer" data-testid="chat-whatsapp-btn"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white hover:brightness-105"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>
           </div>
           <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" data-testid="chat-messages">

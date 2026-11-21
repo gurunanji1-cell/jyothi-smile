@@ -5,7 +5,7 @@ import { ToothMark } from "@/components/site/Logo";
 const Shell = ({ children }) => (
   <div className="flex min-h-screen bg-slate-50 font-body">
     <div className="hidden w-[45%] flex-col justify-between bg-slate-900 p-12 text-white lg:flex">
-      <Link to="/" className="flex items-center gap-3"><ToothMark className="h-10 w-10" /><span className="font-semibold">Jyothi Dental Clinic</span></Link>
+      <Link to="/" className="flex items-center gap-3"><ToothMark className="h-10 w-10" /><span className="font-semibold">Trupti Dental Clinic</span></Link>
       <div>
         <h1 className="text-3xl font-bold">Clinic Admin Dashboard</h1>
         <p className="mt-3 max-w-sm text-slate-400">Manage enquiries, appointments and website content. Access is limited to approved clinic staff.</p>

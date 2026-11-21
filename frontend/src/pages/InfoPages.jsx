@@ -69,11 +69,11 @@ export function Book() {
 const PRIVACY = [
   ["Information we collect", "When you book an appointment, use our chat assistant or contact us, we collect the details you provide: your name, mobile number, email (optional), preferred appointment date and time, the treatment you are interested in and any message you share. Chat messages are stored to help us respond to your enquiry."],
   ["How we use it", "We use this information only to respond to your enquiry, arrange and confirm appointments and contact you about your dental care. We do not sell or rent your personal information."],
-  ["Who can access it", "Your details are accessible only to authorised Jyothi Dental Clinic staff through a password-protected dashboard."],
+  ["Who can access it", "Your details are accessible only to authorised Trupti Dental Clinic staff through a password-protected dashboard."],
   ["Chat assistant", "Our website chat assistant provides general clinic information only. It does not provide medical diagnosis or advice. Messages are processed by an AI service provider to generate replies."],
   ["Third-party services", "Our website uses Google Maps to show our location and WhatsApp links to let you message us. These services have their own privacy policies."],
   ["Your choices", "You may ask us to update or delete your information at any time by contacting the clinic by phone, WhatsApp or email."],
-  ["Contact", "For any privacy question, please contact Jyothi Dental Clinic using the details on our Contact page."],
+  ["Contact", "For any privacy question, please contact Trupti Dental Clinic using the details on our Contact page."],
 ];
 
 export function Privacy() {
@@ -81,7 +81,7 @@ export function Privacy() {
   usePageTitle(t("privacy_title"));
   return (
     <>
-      <PageHero over="Jyothi Dental Clinic" title={t("privacy_title")} testid="privacy-title" />
+      <PageHero over="Trupti Dental Clinic" title={t("privacy_title")} testid="privacy-title" />
       <section className="mx-auto max-w-3xl space-y-10 px-5 pb-24 lg:px-8">
         {PRIVACY.map(([h, p]) => (
           <div key={h}><h2 className="font-display text-2xl font-semibold text-slate-900">{h}</h2><p className="mt-3 leading-relaxed text-slate-600">{p}</p></div>

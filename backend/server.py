@@ -589,7 +589,7 @@ async def chat(body: ChatIn):
 
 @api.get("/")
 async def root():
-    return {"message": "Jyothi Dental Clinic API"}
+    return {"message": "Trupti Dental Clinic API"}
 
 
 app.include_router(api)
@@ -609,9 +609,10 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 async def seed():
     old = await db.settings.find_one({"key": "site"}, {"_id": 0})
     if old:
-        renames = [("Dr. Shivraj B G", "Dr. Nagaraj B Gurunanji"), ("ಡಾ. ಶಿವರಾಜ್ ಬಿ ಜಿ", "ಡಾ. ನಾಗರಾಜ್ ಬಿ ಗುರುನಂಜಿ")]
+        renames = [("Dr. Shivraj B G", "Dr. Nagaraj B Gurunanji"), ("ಡಾ. ಶಿವರಾಜ್ ಬಿ ಜಿ", "ಡಾ. ನಾಗರಾಜ್ ಬಿ ಗುರುನಂಜಿ"),
+                   ("Jyothi Dental Clinic", "Trupti Dental Clinic"), ("ಜ್ಯೋತಿ", "ತೃಪ್ತಿ")]
         fix = {}
-        for k in ("dentist_name", "dentist_bio_en", "dentist_bio_kn"):
+        for k in ("clinic_name", "about_en", "about_kn", "map_query", "dentist_name", "dentist_bio_en", "dentist_bio_kn"):
             v = old.get(k) or ""
             for a, b in renames:
                 v = v.replace(a, b)

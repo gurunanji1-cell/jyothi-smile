@@ -1,4 +1,4 @@
-# PRD — Jyothi Dental Clinic Website
+# PRD — Trupti Dental Clinic Website (renamed from Jyothi Dental Clinic on 2026-11-21)
 
 ## Original problem statement
 Build a modern, professional, mobile-responsive website for **Jyothi Dental Clinic**, located in Kalaburagi, Karnataka, India. Dentist: **Dr. Shivraj B G**, **20 years of professional dental experience**. Clean, premium dental-themed design with white, light blue and teal colours; trustworthy, welcoming, fast-loading and SEO-friendly.
@@ -21,6 +21,7 @@ User choices: AI chatbot (Claude), English + Kannada, WhatsApp +919398274301, lo
 - Clinic owner/staff managing enquiries and content.
 
 ## Implemented (2026-11-21)
+- Clinic renamed to Trupti Dental Clinic (ತೃಪ್ತಿ) across site, chatbot, SEO, admin; saved settings auto-migrated on startup.
 - Dentist renamed to Dr. Nagaraj B Gurunanji (seed, SEO meta, saved settings auto-migrated on startup).
 - All public pages, booking form with confirmation, chatbot lead capture, SEO meta + JSON-LD, favicon/logo.
 - Admin: overview, leads (status, search, filter, delete, WhatsApp, CSV), appointments (confirm/reschedule/cancel/complete/delete, CSV, syncs lead status), website content + services editor + dentist photo upload, gallery, testimonials, staff access.

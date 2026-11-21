@@ -28,7 +28,7 @@ export default function ContactBlock() {
           </ul>
         </Row>
         <div className="flex flex-wrap gap-3 pt-2">
-          <a href={waLink(s.whatsapp, "Hello Jyothi Dental Clinic, I would like to enquire about an appointment.")} target="_blank" rel="noreferrer"
+          <a href={waLink(s.whatsapp, "Hello Trupti Dental Clinic, I would like to enquire about an appointment.")} target="_blank" rel="noreferrer"
             data-testid="contact-whatsapp-btn"
             className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">
             <MessageCircle className="h-4 w-4" /> {t("whatsapp")}

@@ -30,7 +30,7 @@ const Hero = () => {
               className="inline-flex items-center gap-2 rounded-full bg-teal-700 px-7 py-4 text-base font-semibold text-white shadow-[0_14px_30px_-12px_rgba(15,118,110,0.8)] transition-[transform,background-color] hover:-translate-y-1 hover:bg-teal-800">
               <CalendarCheck className="h-5 w-5" /> {t("book")}
             </Link>
-            <a href={waLink(s?.whatsapp, "Hello Jyothi Dental Clinic, I would like to book an appointment.")} target="_blank" rel="noreferrer" data-testid="hero-whatsapp-btn"
+            <a href={waLink(s?.whatsapp, "Hello Trupti Dental Clinic, I would like to book an appointment.")} target="_blank" rel="noreferrer" data-testid="hero-whatsapp-btn"
               className="inline-flex items-center gap-2 rounded-full border-2 border-[#25D366] bg-white px-7 py-4 text-base font-semibold text-[#128C7E] transition-[transform,background-color] hover:-translate-y-1 hover:bg-[#25D366]/10">
               <MessageCircle className="h-5 w-5" /> {t("whatsapp")}
             </a>
@@ -39,7 +39,7 @@ const Hero = () => {
         <div className="relative lg:col-span-6">
           <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}
             className="relative overflow-hidden rounded-[2.5rem] shadow-2xl shadow-sky-900/10">
-            <img src="/images/hero.jpg" alt="Modern dental treatment room at Jyothi Dental Clinic" className="h-[420px] w-full object-cover lg:h-[540px]" fetchpriority="high" />
+            <img src="/images/hero.jpg" alt="Modern dental treatment room at Trupti Dental Clinic" className="h-[420px] w-full object-cover lg:h-[540px]" fetchpriority="high" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent" />
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.6 }}
@@ -93,7 +93,7 @@ const WhyUs = () => {
     <section className="relative overflow-hidden bg-slate-950 py-24 text-white grain">
       <div className="relative mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-12 lg:px-8">
         <div className="lg:col-span-5">
-          <p className="font-accent text-xs uppercase tracking-[0.25em] text-teal-300">Jyothi Dental Clinic</p>
+          <p className="font-accent text-xs uppercase tracking-[0.25em] text-teal-300">Trupti Dental Clinic</p>
           <h2 className="mt-3 font-display text-4xl font-medium tracking-tight sm:text-5xl">{t("why_title")}</h2>
           <img src="/images/patient.jpg" alt="Smiling patient after dental care" loading="lazy" className="mt-10 hidden h-72 w-full rounded-3xl object-cover lg:block" />
         </div>

@@ -46,7 +46,7 @@ function AdminShell() {
     <div className="min-h-screen bg-slate-50 font-body text-slate-800" data-testid="admin-dashboard">
       <aside className="fixed inset-y-0 left-0 hidden w-60 border-r border-slate-200 bg-white lg:block">
         <div className="border-b border-slate-200 px-5 py-4">
-          <p className="text-sm font-bold text-slate-900">Jyothi Dental Clinic</p>
+          <p className="text-sm font-bold text-slate-900">Trupti Dental Clinic</p>
           <p className="text-xs text-slate-500">Admin Dashboard</p>
         </div>
         <Sidebar />
@@ -54,7 +54,7 @@ function AdminShell() {
       <div className="lg:pl-60">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:px-6">
           <button className="lg:hidden" onClick={() => setOpen(!open)} data-testid="admin-mobile-menu-btn">{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
-          <span className="text-sm font-semibold text-slate-900 lg:hidden">Jyothi Admin</span>
+          <span className="text-sm font-semibold text-slate-900 lg:hidden">Trupti Admin</span>
           <div className="ml-auto flex items-center gap-4">
             <Link to="/" target="_blank" className="hidden items-center gap-1 text-sm text-slate-600 hover:text-blue-700 sm:flex" data-testid="admin-view-site-link">View website <ExternalLink className="h-3.5 w-3.5" /></Link>
             <UserButton />

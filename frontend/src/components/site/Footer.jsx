@@ -36,7 +36,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 py-6 text-xs text-slate-500 sm:flex-row lg:px-8">
-          <span>© {new Date().getFullYear()} Jyothi Dental Clinic, Kalaburagi</span>
+          <span>© {new Date().getFullYear()} Trupti Dental Clinic, Kalaburagi</span>
           <div className="flex gap-5">
             <Link to="/privacy" className="hover:text-white" data-testid="footer-privacy-link">{t("nav_privacy")}</Link>
             <Link to="/admin" className="hover:text-white" data-testid="footer-admin-link">Staff login</Link>
