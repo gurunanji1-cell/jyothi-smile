@@ -21,6 +21,7 @@ User choices: AI chatbot (Claude), English + Kannada, WhatsApp +919398274301, lo
 - Clinic owner/staff managing enquiries and content.
 
 ## Implemented (2026-11-21)
+- Dentist renamed to Dr. Nagaraj B Gurunanji (seed, SEO meta, saved settings auto-migrated on startup).
 - All public pages, booking form with confirmation, chatbot lead capture, SEO meta + JSON-LD, favicon/logo.
 - Admin: overview, leads (status, search, filter, delete, WhatsApp, CSV), appointments (confirm/reschedule/cancel/complete/delete, CSV, syncs lead status), website content + services editor + dentist photo upload, gallery, testimonials, staff access.
 - Tested: iteration_1 backend 26/26, frontend flows pass; chatbot overflow bug fixed after.

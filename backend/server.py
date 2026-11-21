@@ -607,6 +607,18 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 
 
 async def seed():
+    old = await db.settings.find_one({"key": "site"}, {"_id": 0})
+    if old:
+        renames = [("Dr. Shivraj B G", "Dr. Nagaraj B Gurunanji"), ("ಡಾ. ಶಿವರಾಜ್ ಬಿ ಜಿ", "ಡಾ. ನಾಗರಾಜ್ ಬಿ ಗುರುನಂಜಿ")]
+        fix = {}
+        for k in ("dentist_name", "dentist_bio_en", "dentist_bio_kn"):
+            v = old.get(k) or ""
+            for a, b in renames:
+                v = v.replace(a, b)
+            if v != (old.get(k) or ""):
+                fix[k] = v
+        if fix:
+            await db.settings.update_one({"key": "site"}, {"$set": fix})
     if await db.services.count_documents({}) == 0:
         await db.services.insert_many([dict(s) for s in DEFAULT_SERVICES])
     for old, new in RETIRED_ROLES.items():

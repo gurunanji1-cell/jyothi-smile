@@ -37,6 +37,6 @@ export const useSite = () => useContext(SiteCtx);
 
 export function usePageTitle(title) {
   useEffect(() => {
-    document.title = title ? `${title} | Jyothi Dental Clinic, Kalaburagi` : "Jyothi Dental Clinic, Kalaburagi | Dr. Shivraj B G";
+    document.title = title ? `${title} | Jyothi Dental Clinic, Kalaburagi` : "Jyothi Dental Clinic, Kalaburagi | Dr. Nagaraj B Gurunanji";
   }, [title]);
 }
