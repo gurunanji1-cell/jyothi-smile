@@ -1,0 +1,47 @@
+{
+  "summary": "First full E2E run on Jyothi Dental Clinic. Backend: 26/26 pytest pass. That covers the public endpoints, booking validation, chat lead callback and appointment types, SSE chat (Claude reply streams, refuses to name medicines, Kannada reply works), auth 401/403/200 on admin routes, lead and appointment status changes, CSV export, testimonial/gallery/service CRUD, a settings round-trip (phone restored to '+91 93982 74301') and the users list. Frontend: all 9 public pages render and the desktop nav works. The mobile menu at 390px works with no horizontal overflow. The EN/KN toggle switches the UI and service names and stays after reload. Booking form shows its validation errors, submits, and shows appointment-confirmation. service-book-<slug> pre-fills the treatment. /services#slug scrolls to the card. Chatbot shows the greeting, streams answers, refuses medicine questions, auto-shows the form on booking intent, and both the 'Book appointment' and 'Request a callback' chips submit and show chat-lead-thanks. Admin: signed-out /admin goes to /sign-in. A member user sees admin-access-pending. Admin sees overview stats, leads search/filter/status change/WhatsApp wa.me links/CSV download, appointments confirm/reschedule dialog/cancel/CSV, website phone edit showing on the public contact page and footer then reverted, service add/edit/delete showing on public /services, gallery upload showing on public /gallery with lightbox then deleted, testimonial add/edit showing on public /testimonials and home then deleted, and Staff Access listing users. One real UI bug found: the chatbot panel layout breaks once the chat gets long.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/chat", "issue": "The rate limit never fires. history is fetched with .to_list(12), so `len(history) >= 40` can never be true. Count the session's messages with count_documents instead."},
+      {"endpoint": "POST /api/appointments, POST /api/chat/lead, POST /api/chat", "issue": "These public endpoints have no rate limiting or spam protection (no IP throttle or honeypot), so bots can flood leads and use up LLM credit."},
+      {"endpoint": "Admin appointments", "issue": "There is no DELETE /api/admin/appointments/{id}, so admins cannot remove spam or test appointments (leads can be deleted via the API but the UI has no delete button either)."},
+      {"endpoint": "PATCH /api/admin/appointments/{id}", "issue": "Confirming, cancelling or completing an appointment does not update the linked lead's status. The lead stays 'new' even after the appointment is confirmed or completed."},
+      {"endpoint": "POST /api/chat (LLM behaviour)", "issue": "The prompt says to withhold values in [brackets], but the bot read the bracketed timings '[10:00 AM - 1:30 PM, 5:00 PM - 9:00 PM]' out as confirmed hours, in both EN and KN. This is harmless if those are the real hours."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Chatbot panel", "issue": "Once the messages grow past the panel's max height (2+ AI replies, or a reply plus the lead form), the whole panel scrolls inside itself. The teal header with the WhatsApp button and title slides out of view, the chips row gets clipped, and a large empty white area shows below the input. Measured panel scrollTop=35 with scrollHeight 843 > clientHeight 808. Root cause: the flex-1 messages container (data-testid=chat-messages) has no `min-h-0`, so it never shrinks inside the max-h-[75vh] flex column. endRef.scrollIntoView() then scrolls the overflow-hidden panel ancestor as well. Fix: add `min-h-0` to the chat-messages div. Replace scrollIntoView with setting the messages container's scrollTop to its scrollHeight (or use scrollIntoView({block:'nearest'})).", "selector": "[data-testid=chatbot-panel] / [data-testid=chat-messages]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Book page /book", "issues": ["Field errors stay on screen after the user fixes the field and only clear on the next submit. Example: a valid mobile still shows 'Please enter a valid 10-digit mobile number' until resubmit. Clear each field's error on change.", "The date fields use the browser's native picker (/book, chat lead form, admin reschedule dialog) instead of the shadcn Calendar/Popover, so they look different across browsers."]},
+      {"screen": "Home hero", "issues": ["The '20 years' experience badge overlaps the bottom-left of the hero image and looks washed out for about a second during its rise animation. Minor."]},
+      {"screen": "Mobile header (390px)", "issues": ["The EN/KN toggle is only reachable inside the hamburger menu. Consider showing it in the header bar, since Kannada users may need it right away."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_jyothi_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "HIGH: Fix the chatbot panel overflow: add min-h-0 to [data-testid=chat-messages] and scroll the messages container itself instead of calling endRef.scrollIntoView.",
+    "Fix the /api/chat rate-limit check (len(history) is capped at 12, so the 40-message limit never applies).",
+    "Add basic throttling to the public lead, appointment and chat endpoints.",
+    "Optional: add appointment and lead delete in the admin UI; update the linked lead's status when an appointment is confirmed or completed.",
+    "Optional: clear booking-form field errors on change; use the shadcn Calendar date picker."
+  ],
+  "critical_code_review_comments": [
+    "server.py chat(): the history limit check is a no-op (to_list(12) and then >= 40).",
+    "server.py: there is no admin delete for appointments; lead delete exists in the API but has no UI.",
+    "Chatbot.jsx: the scrollIntoView in useEffect scrolls overflow-hidden ancestors (the panel), which causes the layout break.",
+    "AppointmentForm.jsx: the errors state is only recomputed on submit.",
+    "server.py is 598 lines and close to the 700-line split threshold. Consider splitting chat, admin and public routes into routers."
+  ],
+  "updated_files": ["/app/backend/tests/test_jyothi_api.py"],
+  "success_rate": {"backend": "100% (26/26)", "frontend": "~95% (all flows work; chatbot panel layout bug)"},
+  "test_credentials": "/app/memory/test_credentials.md is EMPTY (only a header). Tokens and tickets came from `python scripts/clerk_test_users.py --tokens`: admin+clerk_test@example.com (admin), member+clerk_test@example.com (member). Main agent should write these into test_credentials.md.",
+  "seed_data_creation": "None kept. Everything I created was deleted by id: TEST_ leads and appointments, testimonial, gallery image, 'TEST UI Service' and 'TEST Service Zeta'. Phone was restored to '+91 93982 74301'. A few chat_messages from browser sessions with random UUID ids remain. TEST_Ravi lead and appointment are pre-existing and were created by the main agent, not me; I left them in place.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the backend suite with: cd /app && python scripts/clerk_test_users.py --tokens > /tmp/tok.json; cd backend && REACT_APP_BACKEND_URL=<url> pytest tests/test_jyothi_api.py. It uses xdist from pytest.ini, and its cleanup deletes the appointments it creates directly in Mongo because there is no delete API. UI login: /sign-in?__clerk_ticket=<ticket>; tickets are single-use. To reproduce the chatbot bug, open the chat, click 2 chips (timings, services), then 'Book appointment', and check the panel's scrollTop.",
+  "rca of the issue": "Chatbot layout: in a flex column with max-height, a flex-1 child with overflow-y-auto needs min-height:0 to shrink. Without it the child grows to its content height, the panel (overflow-hidden) overflows, and scrollIntoView on the last element scrolls the panel itself. That pushes the header off the top and leaves blank space at the bottom. Reproduce: chat chips timings → services → Book appointment. Fix: add min-h-0 on the chat-messages div and scroll the messages container directly."
+}

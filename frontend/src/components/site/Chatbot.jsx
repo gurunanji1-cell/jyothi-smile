@@ -104,10 +104,11 @@ export default function Chatbot() {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState(null);
   const [thanks, setThanks] = useState(false);
-  const endRef = useRef(null);
+  const listRef = useRef(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [msgs, form, thanks]);
 
   const send = async (text) => {
@@ -147,7 +148,7 @@ export default function Chatbot() {
       {open && (
         <div data-testid="chatbot-panel"
           className="rise fixed inset-x-3 bottom-24 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-5 sm:w-[390px]">
-          <div className="flex items-center justify-between bg-teal-700 px-5 py-4 text-white">
+          <div className="flex shrink-0 items-center justify-between bg-teal-700 px-5 py-4 text-white">
             <div>
               <p className="font-display text-xl leading-tight">{t("chat_title")}</p>
               <p className="text-[11px] text-teal-100">Jyothi Dental Clinic</p>
@@ -155,7 +156,7 @@ export default function Chatbot() {
             <a href={waLink(settings?.whatsapp, "Hello Jyothi Dental Clinic, I have an enquiry.")} target="_blank" rel="noreferrer" data-testid="chat-whatsapp-btn"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white hover:brightness-105"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>
           </div>
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" data-testid="chat-messages">
+          <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" data-testid="chat-messages">
             <Bubble role="bot"><span data-testid="chat-greeting">{t("chat_greeting")}</span></Bubble>
             {msgs.map((m, i) => <Bubble key={i} role={m.role}>{m.text || <span className="inline-flex gap-1"><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:120ms]" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:240ms]" /></span>}</Bubble>)}
             {form && <LeadForm key={form} initialType={form} onDone={() => { setForm(null); setThanks(true); }} />}
@@ -164,21 +165,20 @@ export default function Chatbot() {
                 <CheckCircle2 className="h-5 w-5 shrink-0" /> {t("lead_thanks")}
               </div>
             )}
-            <div ref={endRef} />
           </div>
-          <div className="flex gap-2 overflow-x-auto border-t border-slate-100 px-4 py-2.5">
+          <div className="flex shrink-0 gap-2 overflow-x-auto border-t border-slate-100 px-4 py-2.5">
             {chips.map(([label, fn, id]) => (
               <button key={id} onClick={fn} disabled={busy} data-testid={`chat-chip-${id}`}
                 className="shrink-0 rounded-full border border-teal-200 px-3 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-50">{label}</button>
             ))}
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2 border-t border-slate-100 p-3">
+          <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex shrink-0 gap-2 border-t border-slate-100 p-3">
             <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("chat_placeholder")} maxLength={600}
               className="h-11 rounded-full" data-testid="chat-input" />
             <button type="submit" disabled={busy || !input.trim()} data-testid="chat-send-btn" aria-label="Send"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-700 text-white disabled:opacity-50"><Send className="h-4 w-4" /></button>
           </form>
-          <p className="pb-2 text-center text-[10px] text-slate-400">{t("chat_disclaimer")}</p>
+          <p className="shrink-0 pb-2 text-center text-[10px] text-slate-400">{t("chat_disclaimer")}</p>
         </div>
       )}
     </>

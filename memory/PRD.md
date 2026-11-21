@@ -1,0 +1,33 @@
+# PRD — Jyothi Dental Clinic Website
+
+## Original problem statement
+Build a modern, professional, mobile-responsive website for **Jyothi Dental Clinic**, located in Kalaburagi, Karnataka, India. Dentist: **Dr. Shivraj B G**, **20 years of professional dental experience**. Clean, premium dental-themed design with white, light blue and teal colours; trustworthy, welcoming, fast-loading and SEO-friendly.
+1. PUBLIC WEBSITE: Home (headline "Your Smile, Our Priority", dentist highlight, Book Appointment + WhatsApp buttons, treatments, Why Choose Us, location/contact), About Us, Dental Services (General Dentistry & Checkups, RCT, Implants, Cleaning & Scaling, Whitening, Crowns & Bridges, Extraction, Dentures, Braces & Orthodontics, Cosmetic, Children's Care, Gum Disease), Gallery (admin-uploaded), Testimonials (admin-managed), FAQ, Contact with Google Maps, timings, Privacy Policy, Appointment Booking (name, mobile, email optional, date, time, treatment) with confirmation.
+2. ADMIN DASHBOARD: secure separate login; overview (total enquiries, new leads, appointments, pending); lead management (website + chatbot); appointments view/confirm/reschedule/cancel; lead status New/Contacted/Converted/Closed; edit clinic details, dentist profile, services, timings, contact; gallery upload/delete; testimonials CRUD; WhatsApp click-to-contact; export to CSV.
+3. AI CHATBOT on every public page with greeting "Welcome to Jyothi Dental Clinic! How can we help you with your dental care today?"; answers from approved info; collects treatment, name, mobile, date/time, callback vs appointment; saves to DB; thank-you; WhatsApp option; never diagnoses or recommends medicines.
+4. TECH: complete working site, secure backend + DB, basic SEO, Google Maps, WhatsApp, editable placeholders, no invented qualifications/awards/reviews/facilities, dental logo & visuals, simple & low maintenance.
+
+User choices: AI chatbot (Claude), English + Kannada, WhatsApp +919398274301, login = email/password (default), admin email gurunanji1@gmail.com.
+
+## Architecture
+- FastAPI (`backend/server.py`, `seed_data.py`, `clerk_auth.py`) + MongoDB (settings, services, leads, appointments, testimonials, gallery, images, users, chat_messages).
+- Auth: Emergent-managed Clerk (email+password); roles admin/member in `users`; ADMIN_EMAIL grants admin on first verified sign-in.
+- Chatbot: Claude `claude-haiku-5-5` via Emergent LLM key, SSE streaming; [SHOW_FORM] token opens in-chat lead form.
+- Images stored in Mongo (resized JPEG), served at /api/images/{id}. Google Maps free iframe embed. Simple per-IP throttle on public POSTs.
+- React: public site (teal) + /admin dashboard (blue/slate), EN/KN toggle (`lib/i18n.js`).
+
+## User personas
+- Patients/visitors in Kalaburagi (EN/Kannada, mostly mobile).
+- Clinic owner/staff managing enquiries and content.
+
+## Implemented (2026-11-21)
+- All public pages, booking form with confirmation, chatbot lead capture, SEO meta + JSON-LD, favicon/logo.
+- Admin: overview, leads (status, search, filter, delete, WhatsApp, CSV), appointments (confirm/reschedule/cancel/complete/delete, CSV, syncs lead status), website content + services editor + dentist photo upload, gallery, testimonials, staff access.
+- Tested: iteration_1 backend 26/26, frontend flows pass; chatbot overflow bug fixed after.
+
+## Placeholders to replace (editable in dashboard)
+Clinic email, street address/PIN, timings, map location text, dentist photo, gallery photos, testimonials (none seeded).
+
+## Backlog
+- P1: Email/WhatsApp notification to owner on new booking.
+- P2: Shadcn calendar date picker; split server.py into routers; Kannada review by a native speaker.

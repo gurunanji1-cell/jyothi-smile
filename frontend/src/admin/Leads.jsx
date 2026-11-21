@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Search } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,17 @@ export default function Leads() {
       toast.success(`Status set to ${status}`);
     } catch {
       toast.error("Update failed");
+    }
+  };
+
+  const remove = async (r) => {
+    if (!window.confirm(`Delete enquiry from ${r.name}?`)) return;
+    try {
+      await api("delete", `/admin/leads/${r.id}`);
+      setRows((x) => x.filter((y) => y.id !== r.id));
+      toast.success("Enquiry deleted");
+    } catch {
+      toast.error("Delete failed");
     }
   };
 
@@ -63,7 +74,8 @@ export default function Leads() {
                     <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s} className="capitalize" data-testid={`lead-status-option-${s}`}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </TableCell>
-                <TableCell className="text-right"><WhatsAppBtn mobile={r.mobile} name={r.name} testid={`lead-whatsapp-${r.id}`} /></TableCell>
+                <TableCell className="text-right"><div className="flex justify-end gap-1.5"><WhatsAppBtn mobile={r.mobile} name={r.name} testid={`lead-whatsapp-${r.id}`} />
+                  <button onClick={() => remove(r)} data-testid={`lead-delete-${r.id}`} title="Delete" className="rounded-md border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button></div></TableCell>
               </TableRow>
             ))}
             {rows && !shown.length && <TableRow><TableCell colSpan={8} className="py-10 text-center text-slate-500">No enquiries found.</TableCell></TableRow>}

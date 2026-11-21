@@ -13,7 +13,10 @@ from typing import List, Literal, Optional
 
 import requests
 from dotenv import load_dotenv
-from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, UploadFile
+import time
+from collections import defaultdict, deque
+
+from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from PIL import Image
@@ -72,6 +75,22 @@ def now_iso() -> str:
 
 def new_id() -> str:
     return str(uuid.uuid4())
+
+
+_HITS: dict = defaultdict(deque)
+
+
+def throttle(limit: int, window: int = 600):
+    def check(request: Request):
+        ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+        key, now = f"{request.url.path}:{ip}", time.time()
+        q = _HITS[key]
+        while q and q[0] < now - window:
+            q.popleft()
+        if len(q) >= limit:
+            raise HTTPException(429, "Too many requests. Please try again later or contact us on WhatsApp.")
+        q.append(now)
+    return check
 
 
 # ---------- Roles ----------
@@ -379,14 +398,14 @@ async def _create_appointment(data: dict, source: str) -> dict:
     return appt
 
 
-@api.post("/appointments")
+@api.post("/appointments", dependencies=[Depends(throttle(10))])
 async def book_appointment(body: AppointmentIn):
     appt = await _create_appointment(body.model_dump(), "website")
     await _create_lead(body.model_dump(), "website", "appointment", appt["id"])
     return {"ok": True, "id": appt["id"]}
 
 
-@api.post("/chat/lead")
+@api.post("/chat/lead", dependencies=[Depends(throttle(10))])
 async def chat_lead(body: ChatLeadIn):
     data = body.model_dump()
     appt_id = ""
@@ -457,7 +476,17 @@ async def patch_appointment(aid: str, body: AppointmentPatch, _: dict = Depends(
                                                     projection={"_id": 0}, return_document=ReturnDocument.AFTER)
     if not doc:
         raise HTTPException(404, "Not found")
+    lead_status = {"confirmed": "contacted", "completed": "converted", "cancelled": "closed"}.get(body.status)
+    if lead_status:
+        await db.leads.update_one({"appointment_id": aid}, {"$set": {"status": lead_status, "updated_at": now_iso()}})
     return doc
+
+
+@api.delete("/admin/appointments/{aid}")
+async def delete_appointment(aid: str, _: dict = Depends(admin_only)):
+    if (await db.appointments.delete_one({"id": aid})).deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    return {"ok": True}
 
 
 def _csv(rows: list, fields: list, filename: str) -> Response:
@@ -516,17 +545,17 @@ Services:
 RULES:
 - Never diagnose conditions, interpret symptoms, or recommend/name medicines or home remedies. For any clinical or pain question, say kindly that the dentist will need to examine them and offer to book a visit. For severe swelling, heavy bleeding, trauma or difficulty breathing, advise contacting the clinic by phone immediately or visiting the nearest emergency service.
 - If something is not in the approved information (e.g. prices), say the clinic team will confirm it and offer a callback.
-- If a value looks like a placeholder in [square brackets], say the clinic will share that detail directly.
+- Any value written inside [square brackets] is an unconfirmed placeholder: never state it as fact; say the clinic team will confirm that detail by phone or WhatsApp.
 - Ask what dental treatment they need when relevant. When the visitor wants to book, asks for a callback, or shares intent to visit, end your reply with the exact token [SHOW_FORM] so the website can show a short booking form (name, mobile, treatment, preferred date/time, callback or appointment). Do not collect phone numbers inside the chat text yourself.
 - Never claim an appointment is confirmed; the clinic confirms by phone/WhatsApp."""
 
 
-@api.post("/chat")
+@api.post("/chat", dependencies=[Depends(throttle(40))])
 async def chat(body: ChatIn):
+    if await db.chat_messages.count_documents({"session_id": body.session_id}) >= 60:
+        raise HTTPException(429, "Chat limit reached")
     history = await db.chat_messages.find({"session_id": body.session_id}, {"_id": 0}).sort("created_at", -1).to_list(12)
     history.reverse()
-    if len(history) >= 40:
-        raise HTTPException(429, "Chat limit reached")
     system = await build_system_prompt(body.lang)
     if history:
         transcript = "\n".join(f"{m['role'].upper()}: {m['text']}" for m in history)

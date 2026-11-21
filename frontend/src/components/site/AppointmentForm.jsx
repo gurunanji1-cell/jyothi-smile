@@ -38,7 +38,10 @@ export default function AppointmentForm({ initialTreatment = "" }) {
   const [f, setF] = useState({ ...EMPTY, treatment: initialTreatment });
   const [errors, setErrors] = useState({});
   const [state, setState] = useState("idle");
-  const set = (k) => (v) => setF((p) => ({ ...p, [k]: typeof v === "string" ? v : v.target.value }));
+  const set = (k) => (v) => {
+    setF((p) => ({ ...p, [k]: typeof v === "string" ? v : v.target.value }));
+    setErrors((e) => ({ ...e, [k]: undefined }));
+  };
 
   const submit = async (e) => {
     e.preventDefault();

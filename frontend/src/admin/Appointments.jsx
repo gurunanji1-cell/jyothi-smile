@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Check, X, CalendarClock } from "lucide-react";
+import { Check, X, CalendarClock, Trash2 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -50,6 +50,17 @@ export default function Appointments() {
     }
   };
 
+  const remove = async (r) => {
+    if (!window.confirm(`Delete appointment for ${r.name}?`)) return;
+    try {
+      await api("delete", `/admin/appointments/${r.id}`);
+      setRows((x) => x.filter((y) => y.id !== r.id));
+      toast.success("Appointment deleted");
+    } catch {
+      toast.error("Delete failed");
+    }
+  };
+
   const shown = (rows || []).filter((r) => filter === "all" || r.status === filter);
   return (
     <>
@@ -92,6 +103,8 @@ export default function Appointments() {
                         className="rounded-md border border-slate-200 px-2 text-xs text-slate-600 hover:bg-slate-50">Done</button>
                     )}
                     <WhatsAppBtn mobile={r.mobile} name={r.name} testid={`appt-whatsapp-${r.id}`} />
+                    <button onClick={() => remove(r)} data-testid={`appt-delete-${r.id}`} title="Delete"
+                      className="rounded-md border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </TableCell>
               </TableRow>
