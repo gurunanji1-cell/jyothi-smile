@@ -39,7 +39,7 @@ export default function ContactBlock() {
           </a>
         </div>
       </div>
-      <div className="overflow-hidden rounded-3xl border border-slate-200 shadow-sm lg:col-span-3">
+      <div className="overflow-hidden self-start rounded-3xl border border-slate-200 shadow-sm lg:col-span-3">
         <iframe title="Clinic location map" src={mapEmbed(s.map_query)} className="h-[380px] w-full" loading="lazy"
           referrerPolicy="no-referrer-when-downgrade" data-testid="google-map" />
       </div>

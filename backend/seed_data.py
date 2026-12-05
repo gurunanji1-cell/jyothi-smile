@@ -1,4 +1,5 @@
-ADDRESS = "Opp NEW Govt. Womens ITI, Main Road, MSK Mill Rd, Vasanth Nagar, Nagargum, Kalaburagi, Karnataka 585102"
+ADDRESS = "Opp New Govt. Womens ITI, Main Road, MSK Mill Rd, Vasanth Nagar, Nagargum, Kalaburagi, Karnataka 585102"
+MAP_QUERY = "Trupti Dental Clinic and Implant Centre, MSK Mill Rd, Vasanth Nagar, Kalaburagi, Karnataka 585102"
 TIMINGS = [
     {"days": "Monday - Saturday", "hours": "10:30 AM to 3:00 PM, 5:30 PM to 8:30 PM"},
     {"days": "Sunday", "hours": "10:30 AM to 1:00 PM (only by appointment)"},
@@ -19,7 +20,7 @@ DEFAULT_SETTINGS = {
     "whatsapp": "+919743373007",
     "email": "[clinic-email@example.com]",
     "address": ADDRESS,
-    "map_query": ADDRESS,
+    "map_query": MAP_QUERY,
     "timings": TIMINGS,
 }
 

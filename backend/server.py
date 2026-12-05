@@ -656,6 +656,8 @@ async def seed():
             for k in ("dentist_bio_en", "dentist_bio_kn"):
                 fix[k] = (fix.get(k) or old.get(k) or DEFAULT_SETTINGS[k]).replace("brings 20 years", "brings more than 25 years").replace("ಅವರು 20 ವರ್ಷಗಳ", "ಅವರು 25 ಕ್ಕೂ ಹೆಚ್ಚು ವರ್ಷಗಳ")
             fix["v2_details"] = True
+        if not old.get("v3_map"):
+            fix.update({"address": DEFAULT_SETTINGS["address"], "map_query": DEFAULT_SETTINGS["map_query"], "v3_map": True})
         if fix:
             await db.settings.update_one({"key": "site"}, {"$set": fix})
     if await db.services.count_documents({}) == 0:
