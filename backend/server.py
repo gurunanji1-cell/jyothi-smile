@@ -651,6 +651,11 @@ async def seed():
                 v = v.replace(a, b)
             if v != (old.get(k) or ""):
                 fix[k] = v
+        if not old.get("v2_details"):
+            fix.update({k: DEFAULT_SETTINGS[k] for k in ("dentist_experience", "phone", "whatsapp", "address", "map_query", "timings")})
+            for k in ("dentist_bio_en", "dentist_bio_kn"):
+                fix[k] = (fix.get(k) or old.get(k) or DEFAULT_SETTINGS[k]).replace("brings 20 years", "brings more than 25 years").replace("ಅವರು 20 ವರ್ಷಗಳ", "ಅವರು 25 ಕ್ಕೂ ಹೆಚ್ಚು ವರ್ಷಗಳ")
+            fix["v2_details"] = True
         if fix:
             await db.settings.update_one({"key": "site"}, {"$set": fix})
     if await db.services.count_documents({}) == 0:

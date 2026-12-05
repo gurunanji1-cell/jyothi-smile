@@ -10,7 +10,7 @@ export const STRINGS = {
     view_all: "View all services", learn_more: "Book this treatment",
     why_title: "Why patients choose us",
     why: [
-      ["Experienced care", "20 years of professional dental experience guiding every treatment."],
+      ["Experienced care", "More than 25 years of professional dental experience guiding every treatment."],
       ["Clear explanations", "We explain your options in simple words before any treatment begins."],
       ["Complete range", "Twelve treatment areas, from cleaning and RCT to implants and braces."],
       ["Care for all ages", "Gentle dental care for children, adults and senior patients."],
@@ -63,7 +63,7 @@ export const STRINGS = {
     view_all: "ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ನೋಡಿ", learn_more: "ಈ ಚಿಕಿತ್ಸೆಗೆ ಬುಕ್ ಮಾಡಿ",
     why_title: "ರೋಗಿಗಳು ನಮ್ಮನ್ನು ಏಕೆ ಆಯ್ಕೆ ಮಾಡುತ್ತಾರೆ",
     why: [
-      ["ಅನುಭವಿ ಆರೈಕೆ", "ಪ್ರತಿ ಚಿಕಿತ್ಸೆಗೆ 20 ವರ್ಷಗಳ ವೃತ್ತಿಪರ ದಂತ ಅನುಭವದ ಮಾರ್ಗದರ್ಶನ."],
+      ["ಅನುಭವಿ ಆರೈಕೆ", "ಪ್ರತಿ ಚಿಕಿತ್ಸೆಗೆ 25 ಕ್ಕೂ ಹೆಚ್ಚು ವರ್ಷಗಳ ವೃತ್ತಿಪರ ದಂತ ಅನುಭವದ ಮಾರ್ಗದರ್ಶನ."],
       ["ಸ್ಪಷ್ಟ ವಿವರಣೆ", "ಚಿಕಿತ್ಸೆಗೆ ಮುನ್ನ ನಿಮ್ಮ ಆಯ್ಕೆಗಳನ್ನು ಸರಳ ಮಾತುಗಳಲ್ಲಿ ವಿವರಿಸುತ್ತೇವೆ."],
       ["ಸಂಪೂರ್ಣ ಸೇವೆಗಳು", "ಸ್ವಚ್ಛಗೊಳಿಸುವಿಕೆ, RCT ಯಿಂದ ಇಂಪ್ಲಾಂಟ್ ಮತ್ತು ಬ್ರೇಸಸ್‌ವರೆಗೆ ಹನ್ನೆರಡು ಚಿಕಿತ್ಸೆಗಳು."],
       ["ಎಲ್ಲಾ ವಯಸ್ಸಿನವರಿಗೆ", "ಮಕ್ಕಳು, ವಯಸ್ಕರು ಮತ್ತು ಹಿರಿಯರಿಗೆ ಮೃದು ದಂತ ಆರೈಕೆ."],

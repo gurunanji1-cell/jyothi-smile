@@ -7,7 +7,8 @@ export default function DentistCard() {
   const { t, pick } = useLang();
   const { settings: s } = useSite();
   if (!s) return null;
-  const initials = s.dentist_name.replace(/^Dr\.?\s*/i, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
+  const words = s.dentist_name.replace(/^Dr\.?\s*/i, "").split(/\s+/).filter(Boolean);
+  const initials = `${words[0]?.[0] || ""}${words.length > 1 ? words[words.length - 1][0] : ""}`;
   return (
     <div className="grid items-center gap-12 lg:grid-cols-12" data-testid="dentist-profile">
       <div className="relative lg:col-span-5">
@@ -20,7 +21,7 @@ export default function DentistCard() {
           </div>
         )}
         <div className="absolute -bottom-6 right-6 rounded-2xl bg-white px-6 py-4 shadow-xl">
-          <p className="font-display text-4xl font-semibold text-teal-700">{s.dentist_experience}+</p>
+          <p className="font-display text-4xl font-semibold text-teal-700">{s.dentist_experience}</p>
           <p className="font-accent text-[10px] uppercase tracking-[0.2em] text-slate-500">Years</p>
         </div>
       </div>

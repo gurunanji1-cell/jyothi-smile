@@ -11,10 +11,10 @@ export const ToothMark = ({ className = "h-10 w-10" }) => (
 
 export const Logo = ({ light = false }) => (
   <Link to="/" data-testid="site-logo" className="flex items-center gap-3 group">
-    <ToothMark className="h-10 w-10 transition-transform duration-300 group-hover:rotate-[-6deg]" />
+    <ToothMark className="h-12 w-12 transition-transform duration-300 group-hover:rotate-[-6deg]" />
     <span className="leading-none">
-      <span className={`block font-display text-2xl font-semibold tracking-tight ${light ? "text-white" : "text-slate-900"}`}>Trupti</span>
-      <span className={`block font-accent text-[10px] uppercase tracking-[0.28em] ${light ? "text-teal-200" : "text-teal-700"}`}>Dental Clinic</span>
+      <span className={`block font-display text-3xl font-bold tracking-tight sm:text-4xl ${light ? "text-white" : "text-slate-900"}`}>Trupti</span>
+      <span className={`block font-accent text-xs font-semibold uppercase tracking-[0.28em] ${light ? "text-teal-200" : "text-teal-700"}`}>Dental Clinic</span>
     </span>
   </Link>
 );
