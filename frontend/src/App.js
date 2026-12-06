@@ -15,6 +15,7 @@ import Leads from "@/admin/Leads";
 import Appointments from "@/admin/Appointments";
 import WebsiteSettings from "@/admin/WebsiteSettings";
 import { GalleryAdmin, TestimonialsAdmin, UsersAdmin } from "@/admin/ContentAdmin";
+import Patients from "@/admin/Patients";
 
 function App() {
   return (
@@ -41,6 +42,7 @@ function App() {
                 <Route index element={<Overview />} />
                 <Route path="leads" element={<Leads />} />
                 <Route path="appointments" element={<Appointments />} />
+                <Route path="patients" element={<Patients />} />
                 <Route path="website" element={<WebsiteSettings />} />
                 <Route path="gallery" element={<GalleryAdmin />} />
                 <Route path="testimonials" element={<TestimonialsAdmin />} />

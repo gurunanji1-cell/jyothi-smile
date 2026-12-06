@@ -9,8 +9,16 @@ export function useAdminApi() {
   const { getToken } = useAuth();
   return useCallback(async (method, url, data, extra = {}) => {
     const token = await getToken();
-    const res = await axios({ method, url: `${API}${url}`, data, headers: { Authorization: `Bearer ${token}` }, ...extra });
-    return res.data;
+    try {
+      const res = await axios({ method, url: `${API}${url}`, data, headers: { Authorization: `Bearer ${token}` }, ...extra });
+      return res.data;
+    } catch (e) {
+      const detail = e.response?.data?.detail;
+      if (e.response?.status === 401 && (detail === "2fa_required" || detail === "idle_timeout")) {
+        window.dispatchEvent(new CustomEvent("admin-auth", { detail }));
+      }
+      throw e;
+    }
   }, [getToken]);
 }
 

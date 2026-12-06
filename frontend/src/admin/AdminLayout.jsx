@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, Link } from "react-router-dom";
 import { Show, UserButton } from "@clerk/react";
-import { LayoutDashboard, Users, CalendarDays, Settings, Image, MessageSquareQuote, ShieldCheck, ExternalLink, Menu, X } from "lucide-react";
+import { LayoutDashboard, Users, CalendarDays, Settings, Image, MessageSquareQuote, ShieldCheck, ExternalLink, Menu, X, UserPlus } from "lucide-react";
 import { useAdminApi } from "@/admin/shared";
+import TwoFactorGate, { useIdleLogout } from "@/admin/TwoFactor";
 
 const NAV = [
   ["/admin", "Overview", LayoutDashboard, "overview"], ["/admin/leads", "Leads & Enquiries", Users, "leads"],
-  ["/admin/appointments", "Appointments", CalendarDays, "appointments"], ["/admin/website", "Website Content", Settings, "website"],
+  ["/admin/appointments", "Appointments", CalendarDays, "appointments"], ["/admin/patients", "Patient Management", UserPlus, "patients"],
+  ["/admin/website", "Website Content", Settings, "website"],
   ["/admin/gallery", "Gallery", Image, "gallery"], ["/admin/testimonials", "Testimonials", MessageSquareQuote, "testimonials"],
   ["/admin/users", "Staff Access", ShieldCheck, "users"],
 ];
@@ -37,11 +39,20 @@ function AdminShell() {
   const api = useAdminApi();
   const [me, setMe] = useState(null);
   const [open, setOpen] = useState(false);
+  const [verified, setVerified] = useState(false);
+  const onVerified = useCallback(() => setVerified(true), []);
+  useIdleLogout();
   useEffect(() => {
     api("get", "/me").then(setMe).catch(() => setMe({ role: "error" }));
   }, [api]);
+  useEffect(() => {
+    const h = () => setVerified(false);
+    window.addEventListener("admin-auth", h);
+    return () => window.removeEventListener("admin-auth", h);
+  }, []);
   if (!me) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-500" data-testid="admin-loading">Loading dashboard…</div>;
   if (me.role !== "admin") return <Pending email={me.email} />;
+  if (!verified) return <TwoFactorGate onVerified={onVerified} />;
   return (
     <div className="min-h-screen bg-slate-50 font-body text-slate-800" data-testid="admin-dashboard">
       <aside className="fixed inset-y-0 left-0 hidden w-60 border-r border-slate-200 bg-white lg:block">

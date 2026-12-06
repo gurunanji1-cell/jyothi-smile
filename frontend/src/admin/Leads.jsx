@@ -5,14 +5,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useAdminApi, PageHeader, StatusBadge, WhatsAppBtn, ExportButton, fmtDate } from "@/admin/shared";
+import LeadDetail from "@/admin/LeadDetail";
 
-const STATUSES = ["new", "contacted", "converted", "closed"];
+const STATUSES = ["new", "contacted", "confirmed", "cancelled"];
 
 export default function Leads() {
   const api = useAdminApi();
   const [rows, setRows] = useState(null);
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
+  const [openId, setOpenId] = useState(null);
   const load = useCallback(() => api("get", "/admin/leads").then(setRows).catch(() => toast.error("Could not load leads")), [api]);
   useEffect(() => {
     load();
@@ -23,6 +25,7 @@ export default function Leads() {
       const doc = await api("patch", `/admin/leads/${id}`, { status });
       setRows((r) => r.map((x) => (x.id === id ? doc : x)));
       toast.success(`Status set to ${status}`);
+      return doc;
     } catch {
       toast.error("Update failed");
     }
@@ -56,32 +59,32 @@ export default function Leads() {
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <Table data-testid="leads-table">
           <TableHeader><TableRow className="bg-slate-50">
-            <TableHead>Patient</TableHead><TableHead>Mobile</TableHead><TableHead>Enquiry date</TableHead><TableHead>Treatment</TableHead>
-            <TableHead>Request</TableHead><TableHead>Source</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Contact</TableHead>
+            <TableHead>Patient</TableHead><TableHead>Phone</TableHead><TableHead>Speciality</TableHead><TableHead>Requested date</TableHead>
+            <TableHead>Preferred time</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead>
           </TableRow></TableHeader>
           <TableBody>
             {shown.map((r) => (
-              <TableRow key={r.id} data-testid="leads-table-row">
-                <TableCell className="font-medium text-slate-900">{r.name}{(r.summary || r.notes) && <p className="mt-1 max-w-[22rem] whitespace-pre-line text-xs font-normal leading-snug text-slate-500" title={r.notes} data-testid={`lead-summary-${r.id}`}>{r.summary || r.notes}</p>}</TableCell>
+              <TableRow key={r.id} data-testid="leads-table-row" className="cursor-pointer" onClick={() => setOpenId(r.id)}>
+                <TableCell className="font-medium text-slate-900">{r.name}<span className="block text-xs font-normal capitalize text-slate-500">{r.request_type} · {r.source} · {fmtDate(r.created_at)}</span></TableCell>
                 <TableCell className="whitespace-nowrap">{r.mobile}</TableCell>
-                <TableCell className="whitespace-nowrap text-sm text-slate-600">{fmtDate(r.created_at)}</TableCell>
                 <TableCell>{r.treatment}{r.doctor_preference && <span className="block text-xs text-slate-500">Doctor: {r.doctor_preference}</span>}</TableCell>
-                <TableCell className="whitespace-nowrap text-sm capitalize">{r.request_type}{r.preferred_date && <span className="block text-xs text-slate-500">{r.preferred_date} {r.preferred_time}</span>}</TableCell>
-                <TableCell className="text-sm capitalize">{r.source}</TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap text-sm">{r.preferred_date || "—"}</TableCell>
+                <TableCell className="whitespace-nowrap text-sm">{r.preferred_time || "—"}</TableCell>
+                <TableCell onClick={(e) => e.stopPropagation()}>
                   <Select value={r.status} onValueChange={(v) => update(r.id, v)}>
                     <SelectTrigger className="h-8 w-36 border-0 bg-transparent p-0 shadow-none" data-testid={`lead-status-select-${r.id}`}><StatusBadge status={r.status} /></SelectTrigger>
                     <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s} className="capitalize" data-testid={`lead-status-option-${s}`}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </TableCell>
-                <TableCell className="text-right"><div className="flex justify-end gap-1.5"><WhatsAppBtn mobile={r.mobile} name={r.name} testid={`lead-whatsapp-${r.id}`} />
+                <TableCell className="text-right" onClick={(e) => e.stopPropagation()}><div className="flex justify-end gap-1.5"><WhatsAppBtn mobile={r.mobile} name={r.name} testid={`lead-whatsapp-${r.id}`} />
                   <button onClick={() => remove(r)} data-testid={`lead-delete-${r.id}`} title="Delete" className="rounded-md border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button></div></TableCell>
               </TableRow>
             ))}
-            {rows && !shown.length && <TableRow><TableCell colSpan={8} className="py-10 text-center text-slate-500">No enquiries found.</TableCell></TableRow>}
+            {rows && !shown.length && <TableRow><TableCell colSpan={7} className="py-10 text-center text-slate-500">No enquiries found.</TableCell></TableRow>}
           </TableBody>
         </Table>
       </div>
+      <LeadDetail id={openId} onClose={() => setOpenId(null)} onStatus={update} />
     </>
   );
 }

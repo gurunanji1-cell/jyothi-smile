@@ -21,9 +21,9 @@ export default function Overview() {
       <PageHeader title="Overview" sub="A snapshot of enquiries and appointments from the website and chatbot." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Total enquiries" value={s?.total_enquiries} icon={Inbox} testid="stat-total-enquiries" />
-        <Stat label="New leads" value={s?.new_leads} icon={Sparkle} testid="stat-new-leads" />
-        <Stat label="Appointments" value={s?.appointments} icon={CalendarDays} testid="stat-appointments" />
-        <Stat label="Pending appointments" value={s?.pending_appointments} icon={Clock} testid="stat-pending-appointments" />
+        <Stat label="New appointment requests" value={s?.new_requests} icon={Sparkle} testid="stat-new-requests" />
+        <Stat label="Confirmed appointments" value={s?.confirmed_appointments} icon={CalendarDays} testid="stat-confirmed-appointments" />
+        <Stat label="Pending follow-ups" value={s?.pending_followups} icon={Clock} testid="stat-pending-followups" />
       </div>
       <div className="mt-6 grid gap-4 xl:grid-cols-2">
         <section className="rounded-lg border border-slate-200 bg-white">

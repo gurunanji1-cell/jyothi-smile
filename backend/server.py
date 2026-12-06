@@ -13,7 +13,13 @@ from typing import List, Literal, Optional
 
 import requests
 from dotenv import load_dotenv
+import hashlib
+import hmac
+import secrets
 import time
+from html import escape
+
+import httpx
 from collections import defaultdict, deque
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -29,10 +35,10 @@ load_dotenv(ROOT_DIR / '.env')
 
 try:
     from backend.clerk_auth import clerk_router, require_user
-    from backend.seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS
+    from backend.seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS, WA_TEMPLATES
 except ModuleNotFoundError:
     from clerk_auth import clerk_router, require_user
-    from seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS
+    from seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS, WA_TEMPLATES
 
 from emergentintegrations.llm.chat import LlmChat, StreamDone, TextDelta, UserMessage
 
@@ -133,7 +139,7 @@ async def current_member(user: dict = Depends(require_user)) -> dict:
             upsert=True, projection={"_id": 0}, return_document=ReturnDocument.AFTER)
     if member.get("env") != ENV:
         await db.users.update_one({"user_id": uid}, {"$set": {"env": ENV}})
-    return {**member, "env": ENV, "role": effective_role(member["role"])}
+    return {**member, "env": ENV, "role": effective_role(member["role"]), "session_id": user.get("session_id") or ""}
 
 
 def require_role(*roles: str):
@@ -144,7 +150,110 @@ def require_role(*roles: str):
     return check
 
 
-admin_only = require_role("admin")
+admin_role = require_role("admin")
+
+# ---------- Admin 2FA (email code) + inactivity timeout ----------
+IDLE_SECONDS = 15 * 60
+MAX_CODE_FAILS = 5
+LOCK_SECONDS = 15 * 60
+EMAIL_BASE_URL = "https://integrations.emergentagent.com"
+
+
+def _ts() -> float:
+    return time.time()
+
+
+async def admin_only(member: dict = Depends(admin_role)) -> dict:
+    sid = member.get("session_id")
+    sess = await db.admin_sessions.find_one({"sid": sid, "user_id": member["user_id"]}, {"_id": 0}) if sid else None
+    if not sess or not sess.get("verified"):
+        raise HTTPException(401, "2fa_required")
+    if _ts() - sess.get("last_active", 0) > IDLE_SECONDS:
+        await db.admin_sessions.delete_one({"sid": sid})
+        raise HTTPException(401, "idle_timeout")
+    await db.admin_sessions.update_one({"sid": sid}, {"$set": {"last_active": _ts()}})
+    return member
+
+
+def _hash_code(code: str, sid: str) -> str:
+    return hashlib.sha256(f"{sid}:{code}:{os.environ['CLERK_SECRET_KEY']}".encode()).hexdigest()
+
+
+def _mask(email: str) -> str:
+    name, _, dom = email.partition("@")
+    return f"{name[:2]}***@{dom}" if dom else "your email"
+
+
+async def _lock_left(user_id: str) -> int:
+    u = await db.users.find_one({"user_id": user_id}, {"_id": 0, "twofa_locked_until": 1})
+    return max(0, int((u or {}).get("twofa_locked_until", 0) - _ts()))
+
+
+async def _send_code_email(to: str, code: str) -> None:
+    name = os.environ["EMAIL_FROM_NAME"]
+    html = (f'<table role="presentation" width="100%"><tr><td style="padding:24px;font-family:Arial,sans-serif;color:#0f172a">'
+            f'<p>Your {escape(name)} admin dashboard sign-in code is:</p>'
+            f'<p style="font-size:28px;font-weight:bold;letter-spacing:6px">{escape(code)}</p>'
+            f'<p>The code expires in 10 minutes. If you did not try to sign in, you can ignore this email.</p>'
+            f'<p style="font-size:12px;color:#888">Sent by {escape(name)}. We never ask for your password by email.</p>'
+            f'</td></tr></table>')
+    async with httpx.AsyncClient(timeout=30) as c:
+        r = await c.post(f"{EMAIL_BASE_URL}/api/v1/email/send", headers={"X-Email-Key": os.environ["EMERGENT_EMAIL_KEY"]},
+                         json={"to": [to], "subject": f"{name} admin sign-in code", "html": html, "from_name": name})
+    if r.status_code >= 400:
+        logger.error("2FA email failed: %s %s", r.status_code, r.text[:300])
+        raise HTTPException(503, "Could not send the code email right now. Please try again shortly.")
+
+
+@api.get("/2fa/status")
+async def twofa_status(member: dict = Depends(admin_role)):
+    sess = await db.admin_sessions.find_one({"sid": member.get("session_id")}, {"_id": 0})
+    ok = bool(sess and sess.get("verified") and _ts() - sess.get("last_active", 0) <= IDLE_SECONDS)
+    return {"verified": ok, "email": _mask(member.get("email", "")), "locked_seconds": await _lock_left(member["user_id"])}
+
+
+@api.post("/2fa/send")
+async def twofa_send(member: dict = Depends(admin_role)):
+    sid, uid = member.get("session_id"), member["user_id"]
+    if not sid or not member.get("email"):
+        raise HTTPException(400, "No email on this account")
+    if left := await _lock_left(uid):
+        raise HTTPException(423, f"Too many wrong codes. Try again in {left // 60 + 1} minutes.")
+    sess = await db.admin_sessions.find_one({"sid": sid}, {"_id": 0})
+    if sess and _ts() - sess.get("sent_at", 0) < 45:
+        raise HTTPException(429, "Please wait a few seconds before requesting another code.")
+    code = f"{secrets.randbelow(1000000):06d}"
+    await _send_code_email(member["email"], code)
+    await db.admin_sessions.update_one({"sid": sid}, {"$set": {"sid": sid, "user_id": uid, "verified": False,
+                                       "code_hash": _hash_code(code, sid), "expires": _ts() + 600, "sent_at": _ts()}}, upsert=True)
+    return {"sent": True, "email": _mask(member["email"])}
+
+
+class CodeIn(BaseModel):
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+@api.post("/2fa/verify")
+async def twofa_verify(body: CodeIn, member: dict = Depends(admin_role)):
+    sid, uid = member.get("session_id"), member["user_id"]
+    if left := await _lock_left(uid):
+        raise HTTPException(423, f"Too many wrong codes. Try again in {left // 60 + 1} minutes.")
+    sess = await db.admin_sessions.find_one({"sid": sid}, {"_id": 0})
+    if not sess or not sess.get("code_hash") or _ts() > sess.get("expires", 0):
+        raise HTTPException(400, "Code expired. Please request a new code.")
+    if not hmac.compare_digest(sess["code_hash"], _hash_code(body.code, sid)):
+        u = await db.users.find_one_and_update({"user_id": uid}, {"$inc": {"twofa_fails": 1}},
+                                               projection={"_id": 0, "twofa_fails": 1}, return_document=ReturnDocument.AFTER)
+        fails = (u or {}).get("twofa_fails", 1)
+        if fails >= MAX_CODE_FAILS:
+            await db.users.update_one({"user_id": uid}, {"$set": {"twofa_locked_until": _ts() + LOCK_SECONDS, "twofa_fails": 0}})
+            await db.admin_sessions.delete_one({"sid": sid})
+            raise HTTPException(423, "Too many wrong codes. The account is locked for 15 minutes.")
+        raise HTTPException(400, f"Wrong code. {MAX_CODE_FAILS - fails} attempt(s) left.")
+    await db.users.update_one({"user_id": uid}, {"$set": {"twofa_fails": 0}})
+    await db.admin_sessions.update_one({"sid": sid}, {"$set": {"verified": True, "last_active": _ts()},
+                                                       "$unset": {"code_hash": ""}})
+    return {"verified": True}
 
 
 @api.get("/me")
@@ -353,7 +462,7 @@ async def delete_testimonial(tid: str, _: dict = Depends(admin_only)):
 
 # ---------- Leads & Appointments ----------
 MOBILE_RE = r"^\+?[0-9][0-9\s-]{8,15}$"
-LeadStatus = Literal["new", "contacted", "converted", "closed"]
+LeadStatus = Literal["new", "contacted", "confirmed", "cancelled"]
 ApptStatus = Literal["pending", "confirmed", "cancelled", "completed"]
 
 
@@ -411,7 +520,7 @@ async def _create_lead(data: dict, source: str, request_type: str, appointment_i
             "doctor_preference": data.get("doctor_preference", ""), "summary": data.get("summary", ""),
             "preferred_date": data.get("preferred_date", ""), "preferred_time": data.get("preferred_time", ""),
             "request_type": request_type, "source": source, "status": "new", "notes": data.get("notes", ""),
-            "appointment_id": appointment_id, "created_at": now_iso()}
+            "appointment_id": appointment_id, "session_id": data.get("session_id", ""), "created_at": now_iso()}
     await db.leads.insert_one(lead)
     lead.pop("_id", None)
     return lead
@@ -451,9 +560,9 @@ async def chat_lead(body: ChatLeadIn):
 async def stats(_: dict = Depends(admin_only)):
     return {
         "total_enquiries": await db.leads.count_documents({}),
-        "new_leads": await db.leads.count_documents({"status": "new"}),
-        "appointments": await db.appointments.count_documents({}),
-        "pending_appointments": await db.appointments.count_documents({"status": "pending"}),
+        "new_requests": await db.appointments.count_documents({"status": "pending"}),
+        "confirmed_appointments": await db.appointments.count_documents({"status": "confirmed"}),
+        "pending_followups": await db.leads.count_documents({"status": {"$in": ["new", "contacted"]}}),
         "recent_leads": await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(5),
         "upcoming": await db.appointments.find({"status": {"$in": ["pending", "confirmed"]}}, {"_id": 0})
         .sort("preferred_date", 1).to_list(5),
@@ -476,7 +585,85 @@ async def patch_lead(lid: str, body: LeadPatch, _: dict = Depends(admin_only)):
                                              projection={"_id": 0}, return_document=ReturnDocument.AFTER)
     if not doc:
         raise HTTPException(404, "Not found")
+    if doc.get("appointment_id") and body.status in ("confirmed", "cancelled"):
+        await db.appointments.update_one({"id": doc["appointment_id"]}, {"$set": {"status": body.status, "updated_at": now_iso()}})
     return doc
+
+
+@api.get("/admin/leads/{lid}")
+async def lead_detail(lid: str, _: dict = Depends(admin_only)):
+    doc = await db.leads.find_one({"id": lid}, {"_id": 0})
+    if not doc:
+        raise HTTPException(404, "Not found")
+    sid = doc.get("session_id")
+    convo = await db.chat_messages.find({"session_id": sid}, {"_id": 0, "role": 1, "text": 1, "created_at": 1}).sort("created_at", 1).to_list(200) if sid else []
+    return {**doc, "conversation": convo}
+
+
+# ---------- Patient management & WhatsApp templates ----------
+class PatientIn(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    country_code: str = Field(default="+91", pattern=r"^\+\d{1,4}$")
+    mobile: str = Field(pattern=r"^\d{6,14}$")
+    consultation_date: str = Field(min_length=8, max_length=10)
+    dentist_name: str = Field(min_length=2, max_length=120)
+    message: str = Field(min_length=1, max_length=4000)
+    template_id: str = Field(default="", max_length=64)
+
+
+@api.get("/admin/patients")
+async def list_patients(_: dict = Depends(admin_only)):
+    return await db.patients.find({}, {"_id": 0}).sort("created_at", -1).to_list(2000)
+
+
+@api.post("/admin/patients")
+async def add_patient(body: PatientIn, _: dict = Depends(admin_only)):
+    doc = {**body.model_dump(), "id": new_id(), "whatsapp_status": "opened_in_whatsapp",
+           "whatsapp_opened_at": now_iso(), "created_at": now_iso()}
+    await db.patients.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.delete("/admin/patients/{pid}")
+async def delete_patient(pid: str, _: dict = Depends(admin_only)):
+    if (await db.patients.delete_one({"id": pid})).deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    return {"ok": True}
+
+
+class TemplateIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    body: str = Field(min_length=1, max_length=4000)
+
+
+@api.get("/admin/templates")
+async def list_templates(_: dict = Depends(admin_only)):
+    return await db.wa_templates.find({}, {"_id": 0}).sort("order", 1).to_list(200)
+
+
+@api.post("/admin/templates")
+async def create_template(body: TemplateIn, _: dict = Depends(admin_only)):
+    doc = {**body.model_dump(), "id": new_id(), "order": await db.wa_templates.count_documents({})}
+    await db.wa_templates.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.put("/admin/templates/{tid}")
+async def update_template(tid: str, body: TemplateIn, _: dict = Depends(admin_only)):
+    doc = await db.wa_templates.find_one_and_update({"id": tid}, {"$set": body.model_dump()},
+                                                    projection={"_id": 0}, return_document=ReturnDocument.AFTER)
+    if not doc:
+        raise HTTPException(404, "Not found")
+    return doc
+
+
+@api.delete("/admin/templates/{tid}")
+async def delete_template(tid: str, _: dict = Depends(admin_only)):
+    if (await db.wa_templates.delete_one({"id": tid})).deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    return {"ok": True}
 
 
 @api.delete("/admin/leads/{lid}")
@@ -508,7 +695,7 @@ async def patch_appointment(aid: str, body: AppointmentPatch, _: dict = Depends(
                                                     projection={"_id": 0}, return_document=ReturnDocument.AFTER)
     if not doc:
         raise HTTPException(404, "Not found")
-    lead_status = {"confirmed": "contacted", "completed": "converted", "cancelled": "closed"}.get(body.status)
+    lead_status = {"confirmed": "confirmed", "completed": "confirmed", "cancelled": "cancelled"}.get(body.status)
     if lead_status:
         await db.leads.update_one({"appointment_id": aid}, {"$set": {"status": lead_status, "updated_at": now_iso()}})
     return doc
@@ -662,6 +849,10 @@ async def seed():
             await db.settings.update_one({"key": "site"}, {"$set": fix})
     if await db.services.count_documents({}) == 0:
         await db.services.insert_many([dict(s) for s in DEFAULT_SERVICES])
+    await db.leads.update_many({"status": "converted"}, {"$set": {"status": "confirmed"}})
+    await db.leads.update_many({"status": "closed"}, {"$set": {"status": "cancelled"}})
+    if await db.wa_templates.count_documents({}) == 0:
+        await db.wa_templates.insert_many([{"id": new_id(), "name": n, "body": b, "order": i} for i, (n, b) in enumerate(WA_TEMPLATES)])
     for old, new in RETIRED_ROLES.items():
         await db.users.update_many({"role": old}, {"$set": {"role": new}})
 

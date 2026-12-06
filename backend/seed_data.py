@@ -67,3 +67,28 @@ DEFAULT_SERVICES = [
     {"id": slug, "slug": slug, "icon": icon, "title_en": te, "title_kn": tk, "desc_en": de, "desc_kn": dk, "order": i}
     for i, (slug, icon, te, tk, de, dk) in enumerate(_S)
 ]
+
+
+_SIGN = "\n\nRegards,\n[Dentist Name]\nTrupti Dental Clinic\nKalaburagi, Karnataka."
+
+WA_TEMPLATES = [
+    ("Post-consultation thank-you",
+     "Dear [Patient Name],\nThank you for visiting Trupti Dental Clinic.\nWe appreciate your trust in us for your dental care.\n"
+     "If you have any questions or need further assistance, please feel free to contact us.\nWishing you good health and a beautiful smile!"
+     "\nRegards,\n[Dentist Name]\nTrupti Dental Clinic\nKalaburagi, Karnataka.\nFor appointments, please contact our clinic."),
+    ("Appointment confirmation",
+     "Dear [Patient Name],\nYour appointment at Trupti Dental Clinic is confirmed for [Date] at [Time].\n"
+     "Please arrive 10 minutes early. If you need to reschedule, kindly let us know." + _SIGN),
+    ("Appointment reminder",
+     "Dear [Patient Name],\nThis is a friendly reminder of your appointment at Trupti Dental Clinic on [Date] at [Time].\n"
+     "We look forward to seeing you." + _SIGN),
+    ("Follow-up after dental treatment",
+     "Dear [Patient Name],\nWe hope you are recovering well after your recent treatment at Trupti Dental Clinic.\n"
+     "If you have any discomfort or questions, please contact the clinic and we will be happy to help." + _SIGN),
+    ("Routine check-up reminder",
+     "Dear [Patient Name],\nIt has been a while since your last dental check-up at Trupti Dental Clinic.\n"
+     "Regular check-ups help keep your smile healthy. Reply to this message or call us to book a convenient time." + _SIGN),
+    ("Patient feedback request",
+     "Dear [Patient Name],\nThank you for choosing Trupti Dental Clinic.\n"
+     "We would love to hear about your experience. Your feedback helps us serve you better." + _SIGN),
+]
