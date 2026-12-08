@@ -5,7 +5,7 @@ import { Logo } from "@/components/site/Logo";
 import { useLang } from "@/context/AppContext";
 
 const LINKS = [
-  ["/", "nav_home"], ["/about", "nav_about"], ["/services", "nav_services"], ["/gallery", "nav_gallery"],
+  ["/", "nav_home"], ["/about", "nav_about"], ["/services", "nav_services"], ["/technology", "nav_tech"], ["/gallery", "nav_gallery"],
   ["/testimonials", "nav_testimonials"], ["/faq", "nav_faq"], ["/contact", "nav_contact"],
 ];
 
@@ -32,7 +32,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-white/40 bg-white/75 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
         <Logo />
-        <nav className="hidden items-center gap-7 xl:flex" aria-label="Main">
+        <nav className="hidden items-center gap-5 2xl:gap-7 xl:flex" aria-label="Main">
           {LINKS.map(([to, k]) => (
             <NavLink key={to} to={to} end={to === "/"} className={linkCls} data-testid={`nav-${k.slice(4)}`}>{t(k)}</NavLink>
           ))}

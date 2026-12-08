@@ -7,6 +7,7 @@ import { http, waLink } from "@/lib/api";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import ContactBlock from "@/components/site/ContactBlock";
 import DentistCard from "@/components/site/DentistCard";
+import { TechSection } from "@/pages/TechSafety";
 
 const WHY_ICONS = [Award, MessagesSquare, Layers, Users, Smartphone];
 
@@ -144,6 +145,7 @@ export default function Home() {
     <>
       <Hero />
       <Treatments />
+      <TechSection />
       <section className="bg-gradient-to-b from-white to-sky-50/70 py-24">
         <div className="mx-auto max-w-7xl px-5 lg:px-8"><DentistCard /></div>
       </section>

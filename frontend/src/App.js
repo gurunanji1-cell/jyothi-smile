@@ -6,6 +6,7 @@ import PublicLayout from "@/components/site/PublicLayout";
 import Home from "@/pages/Home";
 import About from "@/pages/About";
 import Services from "@/pages/Services";
+import TechPage from "@/pages/TechSafety";
 import { Gallery, Testimonials } from "@/pages/GalleryTestimonials";
 import { FAQ, Contact, Book, Privacy } from "@/pages/InfoPages";
 import { SignInPage, SignUpPage } from "@/pages/AuthPages";
@@ -28,6 +29,7 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/services" element={<Services />} />
+                <Route path="/technology" element={<TechPage />} />
                 <Route path="/gallery" element={<Gallery />} />
                 <Route path="/testimonials" element={<Testimonials />} />
                 <Route path="/faq" element={<FAQ />} />

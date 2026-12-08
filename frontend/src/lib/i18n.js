@@ -1,6 +1,6 @@
 export const STRINGS = {
   en: {
-    nav_home: "Home", nav_about: "About", nav_services: "Services", nav_gallery: "Gallery",
+    nav_home: "Home", nav_about: "About", nav_services: "Services", nav_tech: "Technology & Safety", nav_gallery: "Gallery",
     nav_testimonials: "Testimonials", nav_faq: "FAQ", nav_contact: "Contact", nav_privacy: "Privacy Policy",
     book: "Book Appointment", whatsapp: "WhatsApp Us", call: "Call Now",
     hero_over: "Dental care in Kalaburagi",
@@ -53,7 +53,7 @@ export const STRINGS = {
     privacy_title: "Privacy Policy",
   },
   kn: {
-    nav_home: "ಮುಖಪುಟ", nav_about: "ನಮ್ಮ ಬಗ್ಗೆ", nav_services: "ಸೇವೆಗಳು", nav_gallery: "ಗ್ಯಾಲರಿ",
+    nav_home: "ಮುಖಪುಟ", nav_about: "ನಮ್ಮ ಬಗ್ಗೆ", nav_services: "ಸೇವೆಗಳು", nav_tech: "ತಂತ್ರಜ್ಞಾನ ಮತ್ತು ಸುರಕ್ಷತೆ", nav_gallery: "ಗ್ಯಾಲರಿ",
     nav_testimonials: "ಅಭಿಪ್ರಾಯಗಳು", nav_faq: "ಪ್ರಶ್ನೆಗಳು", nav_contact: "ಸಂಪರ್ಕ", nav_privacy: "ಗೌಪ್ಯತಾ ನೀತಿ",
     book: "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ", whatsapp: "ವಾಟ್ಸಾಪ್ ಮಾಡಿ", call: "ಕರೆ ಮಾಡಿ",
     hero_over: "ಕಲಬುರಗಿಯಲ್ಲಿ ದಂತ ಆರೈಕೆ",
