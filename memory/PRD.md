@@ -21,6 +21,7 @@ User choices: AI chatbot (Claude), English + Kannada, WhatsApp +919398274301, lo
 - Clinic owner/staff managing enquiries and content.
 
 ## Implemented (2026-11-21)
+- 2026-12-17: Hero replaced with enhanced dentist photo (/images/hero-dentist.webp). Gallery: 5 clinic photos enhanced (PIL) to WebP 1600px in /frontend/public/gallery, seeded once into gallery (flag settings.gallery_v1, replaces earlier items), "prime" featured first, grid + lightbox with prev/next.
 - 2026-12-08: "Advanced Technology & Patient Safety" home section (after services) + /technology page + nav link; images cropped via CSS from user's uploaded artwork (public asset URL) and existing treatment-room photo.
 - 2026-12-06: Admin email-code 2FA (Resend), 5-fail lockout (15 min), 15-min idle logout (client + server), lead statuses New/Contacted/Confirmed/Cancelled, new overview stats, lead detail sheet (summary, conversation, copyable WhatsApp follow-up), Patient Management (post-consultation entry, wa.me send, 6 editable templates). WhatsApp Business Cloud API not configured.
 - Clinic renamed to Trupti Dental Clinic (ತೃಪ್ತಿ) across site, chatbot, SEO, admin; saved settings auto-migrated on startup.

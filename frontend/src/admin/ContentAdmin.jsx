@@ -56,7 +56,7 @@ export function GalleryAdmin() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4" data-testid="admin-gallery-grid">
         {items.map((g) => (
           <div key={g.id} className="group relative overflow-hidden rounded-lg border border-slate-200 bg-white" data-testid="admin-gallery-item">
-            <img src={imageUrl(g.image_id)} alt={g.caption} className="aspect-square w-full object-cover" loading="lazy" />
+            <img src={g.src || imageUrl(g.image_id)} alt={g.caption} className="aspect-square w-full object-cover" loading="lazy" />
             {g.caption && <p className="truncate px-3 py-2 text-xs text-slate-600">{g.caption}</p>}
             <button onClick={() => del(g.id)} data-testid={`gallery-delete-${g.id}`} className="absolute right-2 top-2 rounded-md bg-white/90 p-1.5 text-red-600 shadow hover:bg-white"><Trash2 className="h-4 w-4" /></button>
           </div>

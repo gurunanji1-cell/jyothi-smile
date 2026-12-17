@@ -1,3 +1,12 @@
+GALLERY_SEED = [
+    ("prime.webp", "Dr. Nagaraj B Gurunanji with a colleague in the treatment room at Trupti Dental Clinic"),
+    ("6e.webp", "Dental procedure in progress with the clinical team"),
+    ("2.webp", "Treatment room with dental chair and sterilisation equipment"),
+    ("1.webp", "Dental chair and treatment unit beside the minor OT"),
+    ("3.webp", "Clinic corridor with frosted glass doors"),
+]
+
+
 ADDRESS = "Opp New Govt. Womens ITI, Main Road, MSK Mill Rd, Vasanth Nagar, Nagargum, Kalaburagi, Karnataka 585102"
 MAP_QUERY = "Trupti Dental Clinic and Implant Centre, MSK Mill Rd, Vasanth Nagar, Kalaburagi, Karnataka 585102"
 TIMINGS = [

@@ -35,10 +35,10 @@ load_dotenv(ROOT_DIR / '.env')
 
 try:
     from backend.clerk_auth import clerk_router, require_user
-    from backend.seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS, WA_TEMPLATES
+    from backend.seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS, GALLERY_SEED, WA_TEMPLATES
 except ModuleNotFoundError:
     from clerk_auth import clerk_router, require_user
-    from seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS, WA_TEMPLATES
+    from seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS, GALLERY_SEED, WA_TEMPLATES
 
 from emergentintegrations.llm.chat import LlmChat, StreamDone, TextDelta, UserMessage
 
@@ -392,13 +392,13 @@ async def get_image(iid: str):
 
 @api.get("/gallery")
 async def list_gallery():
-    return await db.gallery.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return await db.gallery.find({}, {"_id": 0}).sort([("featured", -1), ("order", 1), ("created_at", -1)]).to_list(500)
 
 
 @api.post("/admin/gallery")
 async def upload_gallery(file: UploadFile = File(...), caption: str = Form(""), _: dict = Depends(admin_only)):
     iid = await store_image(file)
-    doc = {"id": new_id(), "image_id": iid, "caption": caption[:200], "created_at": now_iso()}
+    doc = {"id": new_id(), "image_id": iid, "caption": caption[:200], "featured": False, "order": 1000, "created_at": now_iso()}
     await db.gallery.insert_one(doc)
     doc.pop("_id", None)
     return doc
@@ -409,7 +409,8 @@ async def delete_gallery(gid: str, _: dict = Depends(admin_only)):
     doc = await db.gallery.find_one_and_delete({"id": gid})
     if not doc:
         raise HTTPException(404, "Not found")
-    await db.images.delete_one({"id": doc["image_id"]})
+    if doc.get("image_id"):
+        await db.images.delete_one({"id": doc["image_id"]})
     return {"ok": True}
 
 
@@ -853,6 +854,14 @@ async def seed():
     await db.leads.update_many({"status": "closed"}, {"$set": {"status": "cancelled"}})
     if await db.wa_templates.count_documents({}) == 0:
         await db.wa_templates.insert_many([{"id": new_id(), "name": n, "body": b, "order": i} for i, (n, b) in enumerate(WA_TEMPLATES)])
+    flag = await db.settings.find_one({"key": "gallery_v1"})
+    if not flag:
+        old_imgs = [g["image_id"] async for g in db.gallery.find({"image_id": {"$nin": [None, ""]}}, {"image_id": 1})]
+        await db.images.delete_many({"id": {"$in": old_imgs}})
+        await db.gallery.delete_many({})
+        await db.gallery.insert_many([{"id": new_id(), "src": f"/gallery/{f}", "image_id": "", "caption": c, "featured": i == 0,
+                                       "order": i, "created_at": now_iso()} for i, (f, c) in enumerate(GALLERY_SEED)])
+        await db.settings.insert_one({"key": "gallery_v1", "done": True})
     for old, new in RETIRED_ROLES.items():
         await db.users.update_many({"role": old}, {"$set": {"role": new}})
 
