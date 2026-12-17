@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { useLang, useSite, usePageTitle } from "@/context/AppContext";
 import { PageHero } from "@/components/site/PublicLayout";
-import DentistCard from "@/components/site/DentistCard";
+import DentistCard, { TeamGrid } from "@/components/site/DentistCard";
 
 export default function About() {
   const { t, pick } = useLang();
@@ -27,7 +27,7 @@ export default function About() {
         </div>
       </section>
       <section className="bg-sky-50/70 py-24">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8"><DentistCard /></div>
+        <div className="mx-auto max-w-7xl px-5 lg:px-8"><DentistCard /><TeamGrid /></div>
       </section>
     </>
   );

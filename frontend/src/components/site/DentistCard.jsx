@@ -3,6 +3,35 @@ import { CalendarCheck } from "lucide-react";
 import { useLang, useSite } from "@/context/AppContext";
 import { imageUrl } from "@/lib/api";
 
+const initialsOf = (name) => {
+  const w = name.replace(/^Dr\.?\s*/i, "").split(/\s+/).filter(Boolean);
+  return `${w[0]?.[0] || ""}${w.length > 1 ? w[w.length - 1][0] : ""}`;
+};
+
+export function TeamGrid() {
+  const { t } = useLang();
+  const { settings: s } = useSite();
+  if (!s) return null;
+  const team = [{ name: s.dentist_name, sub: `${s.dentist_experience} ${t("years_exp")}` }, ...(s.team_members || []).map((n) => ({ name: n }))];
+  return (
+    <div className="mt-24" data-testid="doctors-team">
+      <p className="font-accent text-xs uppercase tracking-[0.25em] text-teal-700">{t("our_doctors")}</p>
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {team.map((d, i) => (
+          <div key={d.name} data-testid={`doctor-card-${i}`}
+            className="flex items-center gap-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_10px_40px_-24px_rgba(15,23,42,0.3)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_-24px_rgba(15,118,110,0.35)]">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-teal-700 font-display text-2xl font-semibold text-white">{initialsOf(d.name)}</span>
+            <div>
+              <p className="font-display text-2xl font-semibold leading-tight text-slate-900" data-testid={`doctor-name-${i}`}>{d.name}</p>
+              <p className="mt-1 text-sm text-slate-500">{d.sub || s.clinic_name}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function DentistCard() {
   const { t, pick } = useLang();
   const { settings: s } = useSite();

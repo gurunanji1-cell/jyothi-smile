@@ -16,7 +16,7 @@ export const STRINGS = {
       ["Care for all ages", "Gentle dental care for children, adults and senior patients."],
       ["Easy booking", "Book online or message us on WhatsApp — we'll call you back to confirm."],
     ],
-    meet: "Meet your dentist", visit: "Visit the clinic", address: "Address", phone: "Phone", email: "Email",
+    meet: "Meet your dentist", our_doctors: "Our Doctors", visit: "Visit the clinic", address: "Address", phone: "Phone", email: "Email",
     timings: "Clinic timings", directions: "Get directions",
     about_title: "About Trupti Dental Clinic", our_approach: "Our approach",
     approach: [
@@ -69,7 +69,7 @@ export const STRINGS = {
       ["ಎಲ್ಲಾ ವಯಸ್ಸಿನವರಿಗೆ", "ಮಕ್ಕಳು, ವಯಸ್ಕರು ಮತ್ತು ಹಿರಿಯರಿಗೆ ಮೃದು ದಂತ ಆರೈಕೆ."],
       ["ಸುಲಭ ಬುಕಿಂಗ್", "ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ ಅಥವಾ ವಾಟ್ಸಾಪ್ ಮಾಡಿ — ದೃಢೀಕರಿಸಲು ನಾವು ಕರೆ ಮಾಡುತ್ತೇವೆ."],
     ],
-    meet: "ನಿಮ್ಮ ದಂತ ವೈದ್ಯರನ್ನು ಭೇಟಿ ಮಾಡಿ", visit: "ಕ್ಲಿನಿಕ್‌ಗೆ ಭೇಟಿ ನೀಡಿ", address: "ವಿಳಾಸ", phone: "ದೂರವಾಣಿ", email: "ಇಮೇಲ್",
+    meet: "ನಿಮ್ಮ ದಂತ ವೈದ್ಯರನ್ನು ಭೇಟಿ ಮಾಡಿ", our_doctors: "ನಮ್ಮ ವೈದ್ಯರು", visit: "ಕ್ಲಿನಿಕ್‌ಗೆ ಭೇಟಿ ನೀಡಿ", address: "ವಿಳಾಸ", phone: "ದೂರವಾಣಿ", email: "ಇಮೇಲ್",
     timings: "ಕ್ಲಿನಿಕ್ ಸಮಯ", directions: "ದಾರಿ ತಿಳಿಯಿರಿ",
     about_title: "ತೃಪ್ತಿ ಡೆಂಟಲ್ ಕ್ಲಿನಿಕ್ ಬಗ್ಗೆ", our_approach: "ನಮ್ಮ ವಿಧಾನ",
     approach: [

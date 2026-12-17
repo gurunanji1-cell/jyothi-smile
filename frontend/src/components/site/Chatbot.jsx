@@ -59,6 +59,7 @@ const LeadForm = ({ initialType, onDone }) => {
       <select value={f.doctor_preference} onChange={set("doctor_preference")} className="h-10 w-full rounded-md border border-input bg-white px-2 text-sm" data-testid="chat-lead-doctor" aria-label={t("f_doctor")}>
         <option value="">{t("f_doctor")}: {t("no_pref")}</option>
         {settings?.dentist_name && <option value={settings.dentist_name}>{settings.dentist_name}</option>}
+        {(settings?.team_members || []).map((n) => <option key={n} value={n}>{n}</option>)}
       </select>
       <Input placeholder={t("f_name")} value={f.name} onChange={set("name")} className="h-10 bg-white" data-testid="chat-lead-name" />
       <Input placeholder={t("f_mobile")} value={f.mobile} onChange={set("mobile")} inputMode="tel" className="h-10 bg-white" data-testid="chat-lead-mobile" />

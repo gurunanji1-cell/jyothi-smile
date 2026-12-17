@@ -6,7 +6,7 @@ import { useLang, useSite, usePageTitle } from "@/context/AppContext";
 import { http, imageUrl, waLink } from "@/lib/api";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import ContactBlock from "@/components/site/ContactBlock";
-import DentistCard from "@/components/site/DentistCard";
+import DentistCard, { TeamGrid } from "@/components/site/DentistCard";
 import { TechSection } from "@/pages/TechSafety";
 
 const WHY_ICONS = [Award, MessagesSquare, Layers, Users, Smartphone];
@@ -175,7 +175,7 @@ export default function Home() {
       <Treatments />
       <TechSection />
       <section className="bg-gradient-to-b from-white to-sky-50/70 py-24">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8"><DentistCard /></div>
+        <div className="mx-auto max-w-7xl px-5 lg:px-8"><DentistCard /><TeamGrid /></div>
       </section>
       <GalleryStrip />
       <WhyUs />

@@ -754,6 +754,7 @@ Reply in {language} (if the visitor writes in another language, reply in theirs)
 
 APPROVED CLINIC INFORMATION (use only this; never invent facts, prices, qualifications, awards, offers or facilities):
 Dentist: {s['dentist_name']}, {s['dentist_experience']} years of professional dental experience.
+Other doctors at the clinic: {', '.join(s.get('team_members') or []) or 'none listed'} (no further details available; do not describe their qualifications or experience).
 About: {s['about_en']}
 Phone: {s['phone']} | WhatsApp: {s['whatsapp']} | Email: {s['email']}
 Address: {s['address']}

@@ -25,6 +25,7 @@ DEFAULT_SETTINGS = {
     "dentist_bio_en": "Dr. Nagaraj B Gurunanji brings more than 25 years of professional dental experience to every patient at Trupti Dental Clinic. He believes in honest advice, clear communication and treatment plans that put the patient's comfort first.",
     "dentist_bio_kn": "ಡಾ. ನಾಗರಾಜ್ ಬಿ ಗುರುನಂಜಿ ಅವರು 25 ಕ್ಕೂ ಹೆಚ್ಚು ವರ್ಷಗಳ ವೃತ್ತಿಪರ ದಂತ ವೈದ್ಯಕೀಯ ಅನುಭವವನ್ನು ಹೊಂದಿದ್ದಾರೆ. ಪ್ರಾಮಾಣಿಕ ಸಲಹೆ, ಸ್ಪಷ್ಟ ಸಂವಹನ ಮತ್ತು ರೋಗಿಯ ಆರಾಮಕ್ಕೆ ಮೊದಲ ಆದ್ಯತೆ ನೀಡುವ ಚಿಕಿತ್ಸಾ ಯೋಜನೆಗಳಲ್ಲಿ ಅವರು ನಂಬಿಕೆ ಇಟ್ಟಿದ್ದಾರೆ.",
     "dentist_photo_id": "",
+    "team_members": ["Dr. Manjula N Gurunanji", "Dr. Prajwal Horkeri"],
     "phone": "+91 97433 73007",
     "whatsapp": "+919743373007",
     "email": "[clinic-email@example.com]",
