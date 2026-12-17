@@ -40,7 +40,7 @@ const Hero = () => {
         <div className="relative lg:col-span-6">
           <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}
             className="relative overflow-hidden rounded-[2.5rem] shadow-2xl shadow-sky-900/10">
-            <img src="/images/hero.jpg" alt="Modern dental treatment room at Trupti Dental Clinic" className="h-[420px] w-full object-cover lg:h-[540px]" fetchpriority="high" />
+            <img src="/images/hero-dentist.webp" alt="Dr. Nagaraj B Gurunanji at Trupti Dental Clinic, Kalaburagi" width="1920" height="1080" className="h-[420px] w-full object-cover object-[50%_30%] lg:h-[540px]" fetchpriority="high" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent" />
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.6 }}
