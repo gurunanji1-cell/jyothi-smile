@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { CalendarCheck, MessageCircle, Award, ArrowUpRight, ShieldCheck, MessagesSquare, Layers, Users, Smartphone, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLang, useSite, usePageTitle } from "@/context/AppContext";
-import { http, waLink } from "@/lib/api";
+import { http, imageUrl, waLink } from "@/lib/api";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import ContactBlock from "@/components/site/ContactBlock";
 import DentistCard from "@/components/site/DentistCard";
@@ -138,6 +138,34 @@ const TestimonialStrip = () => {
   );
 };
 
+const GalleryStrip = () => {
+  const { t } = useLang();
+  const [items, setItems] = useState([]);
+  useEffect(() => {
+    http.get("/gallery").then((r) => setItems(r.data.slice(0, 3))).catch(() => {});
+  }, []);
+  if (!items.length) return null;
+  return (
+    <section className="mx-auto max-w-7xl px-5 py-24 lg:px-8" data-testid="home-gallery-strip">
+      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <p className="font-accent text-xs uppercase tracking-[0.25em] text-teal-700">{t("nav_gallery")}</p>
+          <h2 className="mt-3 font-display text-4xl font-medium tracking-tight text-slate-900 sm:text-5xl">{t("gallery_title")}</h2>
+        </div>
+        <Link to="/gallery" data-testid="home-gallery-link" className="inline-flex items-center gap-1 font-semibold text-teal-700 transition-[gap] hover:gap-2">{t("gallery_view_all")} <ArrowUpRight className="h-4 w-4" /></Link>
+      </div>
+      <div className="mt-12 grid grid-cols-3 gap-2 sm:gap-5">
+        {items.map((g) => (
+          <Link key={g.id} to="/gallery" data-testid="home-gallery-photo" className="group block overflow-hidden rounded-xl bg-slate-100 shadow-sm ring-1 ring-slate-200 transition-shadow duration-300 hover:shadow-xl sm:rounded-3xl">
+            <img src={g.src || imageUrl(g.image_id)} alt={g.caption || "Trupti Dental Clinic"} loading="lazy" decoding="async"
+              className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+};
+
 export default function Home() {
   const { t } = useLang();
   usePageTitle("");
@@ -149,6 +177,7 @@ export default function Home() {
       <section className="bg-gradient-to-b from-white to-sky-50/70 py-24">
         <div className="mx-auto max-w-7xl px-5 lg:px-8"><DentistCard /></div>
       </section>
+      <GalleryStrip />
       <WhyUs />
       <TestimonialStrip />
       <section className="mx-auto max-w-7xl px-5 py-24 lg:px-8" data-testid="home-location">
