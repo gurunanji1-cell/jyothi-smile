@@ -32,10 +32,12 @@ function SettingsForm() {
   const inp = (k, props = {}) => <Input value={s[k] || ""} onChange={(e) => setS({ ...s, [k]: e.target.value })} data-testid={`settings-${k}`} {...props} />;
   const area = (k) => <Textarea rows={4} value={s[k] || ""} onChange={(e) => setS({ ...s, [k]: e.target.value })} data-testid={`settings-${k}`} />;
   const setTiming = (i, k, v) => setS({ ...s, timings: s.timings.map((x, j) => (j === i ? { ...x, [k]: v } : x)) });
+  const setTeam = (i, k, v) => setS({ ...s, team_members: s.team_members.map((x, j) => (j === i ? { ...x, [k]: v } : x)) });
 
   const save = async () => {
     try {
       const { dentist_photo_id, ...body } = s;
+      body.team_members = (body.team_members || []).filter((m) => m.name.trim());
       await api("put", "/admin/settings", body);
       await reload();
       toast.success("Website details saved");
@@ -69,6 +71,7 @@ function SettingsForm() {
       <Card title="Dentist profile">
         <F label="Dentist name">{inp("dentist_name")}</F>
         <F label="Years of experience">{inp("dentist_experience")}</F>
+        <F label="Qualifications (shown under the name; leave empty if not needed)" full>{inp("dentist_qualification")}</F>
         <F label="Profile (English)" full>{area("dentist_bio_en")}</F>
         <F label="Profile (Kannada)" full>{area("dentist_bio_kn")}</F>
         <F label="Dentist photo" full>
@@ -78,6 +81,23 @@ function SettingsForm() {
             <Button variant="outline" size="sm" onClick={() => fileRef.current.click()} data-testid="dentist-photo-upload-btn"><Upload className="mr-2 h-4 w-4" />Upload photo</Button>
           </div>
         </F>
+      </Card>
+      <section className="rounded-lg border border-slate-200 bg-white p-5" data-testid="team-editor">
+        <h2 className="mb-4 font-semibold text-slate-900">Other doctors</h2>
+        <div className="space-y-3">
+          {(s.team_members || []).map((m, i) => (
+            <div key={i} className="flex flex-col gap-2 sm:flex-row" data-testid={`team-row-${i}`}>
+              <Input value={m.name} onChange={(e) => setTeam(i, "name", e.target.value)} placeholder="Doctor name" data-testid={`team-name-${i}`} />
+              <Input value={m.qualification || ""} onChange={(e) => setTeam(i, "qualification", e.target.value)} placeholder="Qualifications (optional)" data-testid={`team-qualification-${i}`} />
+              <Button variant="ghost" size="icon" onClick={() => setS({ ...s, team_members: s.team_members.filter((_, j) => j !== i) })} data-testid={`team-remove-${i}`}><Trash2 className="h-4 w-4 text-red-600" /></Button>
+            </div>
+          ))}
+          <Button variant="outline" size="sm" onClick={() => setS({ ...s, team_members: [...(s.team_members || []), { name: "", qualification: "" }] })} data-testid="team-add-btn"><Plus className="mr-1 h-4 w-4" />Add doctor</Button>
+        </div>
+      </section>
+      <Card title="Website announcement (shown as a banner on top of every page; leave empty to hide)">
+        <F label="Announcement (English)" full>{inp("announcement_en")}</F>
+        <F label="Announcement (Kannada)" full>{inp("announcement_kn")}</F>
       </Card>
       <Card title="Contact information">
         <F label="Phone">{inp("phone")}</F>
@@ -162,10 +182,29 @@ function ServicesEditor() {
   );
 }
 
+function BackupButton() {
+  const api = useAdminApi();
+  const run = async () => {
+    try {
+      const data = await api("get", "/admin/backup");
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `trupti-website-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Backup downloaded");
+    } catch {
+      toast.error("Backup failed");
+    }
+  };
+  return <Button variant="outline" onClick={run} data-testid="backup-download-btn">Download content backup</Button>;
+}
+
 export default function WebsiteSettings() {
   return (
     <>
-      <PageHeader title="Website Content" sub="Edit clinic details, dentist profile, services, timings and contact information shown on the website." />
+      <PageHeader title="Website Content" sub="Edit clinic details, doctors, services, timings, announcements and contact information shown on the website."><BackupButton /></PageHeader>
       <Tabs defaultValue="details">
         <TabsList className="mb-4"><TabsTrigger value="details" data-testid="tab-details">Clinic &amp; contact</TabsTrigger><TabsTrigger value="services" data-testid="tab-services">Services</TabsTrigger></TabsList>
         <TabsContent value="details"><SettingsForm /></TabsContent>

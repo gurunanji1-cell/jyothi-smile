@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CalendarCheck, MessageCircle, Award, ArrowUpRight, ShieldCheck, MessagesSquare, Layers, Users, Smartphone, Star } from "lucide-react";
+import { Phone, MessageCircle, Award, ArrowUpRight, ShieldCheck, MessagesSquare, Layers, Users, Smartphone, Star } from "lucide-react";
+import { WaLink } from "@/components/site/WhatsAppCta";
 import { useEffect, useState } from "react";
 import { useLang, useSite, usePageTitle } from "@/context/AppContext";
-import { http, imageUrl, waLink } from "@/lib/api";
+import { http, imageUrl, telLink } from "@/lib/api";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import ContactBlock from "@/components/site/ContactBlock";
 import DentistCard, { TeamGrid } from "@/components/site/DentistCard";
@@ -27,13 +28,13 @@ const Hero = () => {
             {t("hero_sub")} <span className="font-semibold text-slate-900">{s?.dentist_name}</span>.
           </p>
           <div className="rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
-            <Link to="/book" data-testid="hero-book-btn"
+            <WaLink testid="hero-whatsapp-btn"
               className="inline-flex items-center gap-2 rounded-full bg-teal-700 px-7 py-4 text-base font-semibold text-white shadow-[0_14px_30px_-12px_rgba(15,118,110,0.8)] transition-[transform,background-color] hover:-translate-y-1 hover:bg-teal-800">
-              <CalendarCheck className="h-5 w-5" /> {t("book")}
-            </Link>
-            <a href={waLink(s?.whatsapp, "Hello Trupti Dental Clinic, I would like to book an appointment.")} target="_blank" rel="noreferrer" data-testid="hero-whatsapp-btn"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-[#25D366] bg-white px-7 py-4 text-base font-semibold text-[#128C7E] transition-[transform,background-color] hover:-translate-y-1 hover:bg-[#25D366]/10">
-              <MessageCircle className="h-5 w-5" /> {t("whatsapp")}
+              <MessageCircle className="h-5 w-5" /> {t("enquire_wa")}
+            </WaLink>
+            <a href={telLink(s?.phone)} data-testid="hero-call-btn"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-teal-700 bg-white px-7 py-4 text-base font-semibold text-teal-800 transition-[transform,background-color] hover:-translate-y-1 hover:bg-teal-50">
+              <Phone className="h-5 w-5" /> {t("call")}
             </a>
           </div>
         </div>

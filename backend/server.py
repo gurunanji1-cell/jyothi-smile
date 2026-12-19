@@ -1,33 +1,28 @@
 import asyncio
-import csv
+import hashlib
+import hmac
 import io
-import json
 import logging
 import os
 import re
+import secrets
+import time
 import uuid
 from contextlib import suppress
 from datetime import datetime, timezone
-from pathlib import Path
-from typing import List, Literal, Optional
-
-import requests
-from dotenv import load_dotenv
-import hashlib
-import hmac
-import secrets
-import time
 from html import escape
+from pathlib import Path
+from typing import List
 
 import httpx
-from collections import defaultdict, deque
-
-from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import Response, StreamingResponse
+import requests
+from dotenv import load_dotenv
+from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
 from motor.motor_asyncio import AsyncIOMotorClient
 from PIL import Image
 from pydantic import BaseModel, Field
-from pymongo import ASCENDING, DESCENDING, IndexModel, ReturnDocument
+from pymongo import ASCENDING, IndexModel, ReturnDocument
 from starlette.middleware.cors import CORSMiddleware
 
 ROOT_DIR = Path(__file__).parent
@@ -40,25 +35,16 @@ except ModuleNotFoundError:
     from clerk_auth import clerk_router, require_user
     from seed_data import DEFAULT_SERVICES, DEFAULT_SETTINGS, GALLERY_SEED, WA_TEMPLATES
 
-from emergentintegrations.llm.chat import LlmChat, StreamDone, TextDelta, UserMessage
-
 client = AsyncIOMotorClient(os.environ['MONGO_URL'])
 db = client[os.environ['DB_NAME']]
 logger = logging.getLogger(__name__)
 
 INDEXES: dict[str, list[IndexModel]] = {
-    "leads": [IndexModel([("id", ASCENDING)], name="id", unique=True),
-              IndexModel([("created_at", DESCENDING)], name="created_desc"),
-              IndexModel([("status", ASCENDING)], name="status")],
-    "appointments": [IndexModel([("id", ASCENDING)], name="id", unique=True),
-                     IndexModel([("created_at", DESCENDING)], name="created_desc"),
-                     IndexModel([("status", ASCENDING)], name="status")],
     "services": [IndexModel([("id", ASCENDING)], name="id", unique=True), IndexModel([("order", ASCENDING)], name="order")],
     "testimonials": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "gallery": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "images": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
-    "chat_messages": [IndexModel([("session_id", ASCENDING), ("created_at", ASCENDING)], name="session_time")],
 }
 
 
@@ -81,22 +67,6 @@ def now_iso() -> str:
 
 def new_id() -> str:
     return str(uuid.uuid4())
-
-
-_HITS: dict = defaultdict(deque)
-
-
-def throttle(limit: int, window: int = 600):
-    def check(request: Request):
-        ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
-        key, now = f"{request.url.path}:{ip}", time.time()
-        q = _HITS[key]
-        while q and q[0] < now - window:
-            q.popleft()
-        if len(q) >= limit:
-            raise HTTPException(429, "Too many requests. Please try again later or contact us on WhatsApp.")
-        q.append(now)
-    return check
 
 
 # ---------- Roles ----------
@@ -263,7 +233,7 @@ async def me(member: dict = Depends(current_member)):
 
 @api.get("/users")
 async def list_users(admin: dict = Depends(admin_only)):
-    people = await db.users.find(IN_ENV, {"_id": 0}).to_list(1000)
+    people = await db.users.find(IN_ENV, {"_id": 0, "user_id": 1, "email": 1, "role": 1}).to_list(1000)
     return {"roles": [r for r in ROLES if RANK[r] <= RANK[admin["role"]]],
             "users": [{**p, "role": effective_role(p.get("role"))} for p in people]}
 
@@ -292,6 +262,11 @@ class Timing(BaseModel):
     hours: str = Field(max_length=120)
 
 
+class TeamMember(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    qualification: str = Field(default="", max_length=200)
+
+
 class SettingsIn(BaseModel):
     clinic_name: str = Field(max_length=120)
     tagline_en: str = Field(max_length=200)
@@ -299,9 +274,13 @@ class SettingsIn(BaseModel):
     about_en: str = Field(max_length=3000)
     about_kn: str = Field(max_length=3000)
     dentist_name: str = Field(max_length=120)
+    dentist_qualification: str = Field(default="", max_length=200)
     dentist_experience: str = Field(max_length=10)
     dentist_bio_en: str = Field(max_length=3000)
     dentist_bio_kn: str = Field(max_length=3000)
+    team_members: List[TeamMember] = []
+    announcement_en: str = Field(default="", max_length=500)
+    announcement_kn: str = Field(default="", max_length=500)
     phone: str = Field(max_length=40)
     whatsapp: str = Field(max_length=40)
     email: str = Field(max_length=120)
@@ -312,7 +291,9 @@ class SettingsIn(BaseModel):
 
 async def get_settings_doc() -> dict:
     doc = await db.settings.find_one({"key": "site"}, {"_id": 0, "key": 0})
-    return {**DEFAULT_SETTINGS, **(doc or {})}
+    s = {**DEFAULT_SETTINGS, **(doc or {})}
+    s["team_members"] = [{"name": m, "qualification": ""} if isinstance(m, str) else m for m in s.get("team_members") or []]
+    return s
 
 
 @api.get("/site")
@@ -369,15 +350,14 @@ async def store_image(file: UploadFile) -> str:
     if len(raw) > 12 * 1024 * 1024:
         raise HTTPException(413, "Image too large (max 12 MB)")
     try:
-        img = Image.open(io.BytesIO(raw))
-        img = img.convert("RGB")
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
     except Exception:
         raise HTTPException(400, "Unsupported image file")
     img.thumbnail((1600, 1600))
     out = io.BytesIO()
-    img.save(out, "JPEG", quality=82, optimize=True)
+    img.save(out, "WEBP", quality=84, method=6)
     iid = new_id()
-    await db.images.insert_one({"id": iid, "data": out.getvalue(), "content_type": "image/jpeg", "created_at": now_iso()})
+    await db.images.insert_one({"id": iid, "data": out.getvalue(), "content_type": "image/webp", "created_at": now_iso()})
     return iid
 
 
@@ -461,178 +441,7 @@ async def delete_testimonial(tid: str, _: dict = Depends(admin_only)):
     return {"ok": True}
 
 
-# ---------- Leads & Appointments ----------
-MOBILE_RE = r"^\+?[0-9][0-9\s-]{8,15}$"
-LeadStatus = Literal["new", "contacted", "confirmed", "cancelled"]
-ApptStatus = Literal["pending", "confirmed", "cancelled", "completed"]
-
-
-class AppointmentIn(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
-    mobile: str = Field(pattern=MOBILE_RE)
-    email: Optional[str] = Field(default="", max_length=120)
-    preferred_date: str = Field(min_length=1, max_length=20)
-    preferred_time: str = Field(min_length=1, max_length=30)
-    treatment: str = Field(min_length=1, max_length=120)
-    notes: str = Field(default="", max_length=1000)
-
-
-class ChatLeadIn(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
-    mobile: str = Field(pattern=MOBILE_RE)
-    treatment: str = Field(min_length=1, max_length=120)
-    preferred_date: str = Field(default="", max_length=20)
-    preferred_time: str = Field(default="", max_length=30)
-    request_type: Literal["callback", "appointment"]
-    doctor_preference: str = Field(default="", max_length=120)
-    session_id: str = Field(default="", max_length=64)
-
-
-def _template_summary(d: dict, source: str, request_type: str) -> str:
-    slot = " ".join(x for x in [d.get("preferred_date"), d.get("preferred_time")] if x) or "no preferred slot given"
-    doc = d.get("doctor_preference") or "no doctor preference"
-    return (f"{d['name']} ({d['mobile']}) requested a {request_type} via {source} for {d['treatment']}.\n"
-            f"Preferred: {slot}; {doc}. Needs a call from the clinic team to confirm.")
-
-
-async def make_summary(d: dict, source: str, request_type: str, session_id: str = "") -> str:
-    fallback = _template_summary(d, source, request_type)
-    msgs = await db.chat_messages.find({"session_id": session_id}, {"_id": 0}).sort("created_at", -1).to_list(10) if session_id else []
-    if not msgs:
-        return fallback
-    transcript = "\n".join(f"{m['role']}: {m['text'][:400]}" for m in reversed(msgs))
-    prompt = (f"Request details: {fallback}\nNotes: {d.get('notes', '')}\n\nRecent chat:\n{transcript}\n\n"
-              "Write a concise 2-3 line summary in English for clinic staff: who, what treatment/speciality, "
-              "callback or appointment, preferred date/time, doctor preference, and any key concern the visitor mentioned. "
-              "Plain text, no diagnosis, no advice, no markdown.")
-    try:
-        llm = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=f"sum-{new_id()}",
-                      system_message="You summarise dental clinic enquiries for front-desk staff.").with_model(*CHAT_MODEL)
-        text = await asyncio.wait_for(llm.send_message(UserMessage(text=prompt)), timeout=20)
-        return (text or "").strip()[:600] or fallback
-    except Exception as exc:
-        logger.error("summary error: %s", exc)
-        return fallback
-
-
-async def _create_lead(data: dict, source: str, request_type: str, appointment_id: str = "") -> dict:
-    lead = {"id": new_id(), "name": data["name"].strip(), "mobile": data["mobile"].strip(),
-            "email": data.get("email") or "", "treatment": data["treatment"],
-            "doctor_preference": data.get("doctor_preference", ""), "summary": data.get("summary", ""),
-            "preferred_date": data.get("preferred_date", ""), "preferred_time": data.get("preferred_time", ""),
-            "request_type": request_type, "source": source, "status": "new", "notes": data.get("notes", ""),
-            "appointment_id": appointment_id, "session_id": data.get("session_id", ""), "created_at": now_iso()}
-    await db.leads.insert_one(lead)
-    lead.pop("_id", None)
-    return lead
-
-
-async def _create_appointment(data: dict, source: str) -> dict:
-    appt = {"id": new_id(), "name": data["name"].strip(), "mobile": data["mobile"].strip(),
-            "email": data.get("email") or "", "preferred_date": data.get("preferred_date", ""),
-            "preferred_time": data.get("preferred_time", ""), "treatment": data["treatment"],
-            "doctor_preference": data.get("doctor_preference", ""), "summary": data.get("summary", ""),
-            "notes": data.get("notes", ""), "status": "pending", "source": source, "created_at": now_iso()}
-    await db.appointments.insert_one(appt)
-    appt.pop("_id", None)
-    return appt
-
-
-@api.post("/appointments", dependencies=[Depends(throttle(10))])
-async def book_appointment(body: AppointmentIn):
-    data = {**body.model_dump(), "summary": _template_summary(body.model_dump(), "website", "appointment")}
-    appt = await _create_appointment(data, "website")
-    await _create_lead(data, "website", "appointment", appt["id"])
-    return {"ok": True, "id": appt["id"]}
-
-
-@api.post("/chat/lead", dependencies=[Depends(throttle(10))])
-async def chat_lead(body: ChatLeadIn):
-    data = body.model_dump()
-    data["summary"] = await make_summary(data, "chatbot (Meera)", body.request_type, body.session_id)
-    appt_id = ""
-    if body.request_type == "appointment":
-        appt_id = (await _create_appointment(data, "chatbot"))["id"]
-    lead = await _create_lead(data, "chatbot", body.request_type, appt_id)
-    return {"ok": True, "id": lead["id"], "summary": data["summary"]}
-
-
-@api.get("/admin/stats")
-async def stats(_: dict = Depends(admin_only)):
-    return {
-        "total_enquiries": await db.leads.count_documents({}),
-        "new_requests": await db.appointments.count_documents({"status": "pending"}),
-        "confirmed_appointments": await db.appointments.count_documents({"status": "confirmed"}),
-        "pending_followups": await db.leads.count_documents({"status": {"$in": ["new", "contacted"]}}),
-        "recent_leads": await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(5),
-        "upcoming": await db.appointments.find({"status": {"$in": ["pending", "confirmed"]}}, {"_id": 0})
-        .sort("preferred_date", 1).to_list(5),
-    }
-
-
-@api.get("/admin/leads")
-async def list_leads(status: Optional[str] = None, _: dict = Depends(admin_only)):
-    q = {"status": status} if status else {}
-    return await db.leads.find(q, {"_id": 0}).sort("created_at", -1).to_list(5000)
-
-
-class LeadPatch(BaseModel):
-    status: LeadStatus
-
-
-@api.patch("/admin/leads/{lid}")
-async def patch_lead(lid: str, body: LeadPatch, _: dict = Depends(admin_only)):
-    doc = await db.leads.find_one_and_update({"id": lid}, {"$set": {"status": body.status, "updated_at": now_iso()}},
-                                             projection={"_id": 0}, return_document=ReturnDocument.AFTER)
-    if not doc:
-        raise HTTPException(404, "Not found")
-    if doc.get("appointment_id") and body.status in ("confirmed", "cancelled"):
-        await db.appointments.update_one({"id": doc["appointment_id"]}, {"$set": {"status": body.status, "updated_at": now_iso()}})
-    return doc
-
-
-@api.get("/admin/leads/{lid}")
-async def lead_detail(lid: str, _: dict = Depends(admin_only)):
-    doc = await db.leads.find_one({"id": lid}, {"_id": 0})
-    if not doc:
-        raise HTTPException(404, "Not found")
-    sid = doc.get("session_id")
-    convo = await db.chat_messages.find({"session_id": sid}, {"_id": 0, "role": 1, "text": 1, "created_at": 1}).sort("created_at", 1).to_list(200) if sid else []
-    return {**doc, "conversation": convo}
-
-
-# ---------- Patient management & WhatsApp templates ----------
-class PatientIn(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
-    country_code: str = Field(default="+91", pattern=r"^\+\d{1,4}$")
-    mobile: str = Field(pattern=r"^\d{6,14}$")
-    consultation_date: str = Field(min_length=8, max_length=10)
-    dentist_name: str = Field(min_length=2, max_length=120)
-    message: str = Field(min_length=1, max_length=4000)
-    template_id: str = Field(default="", max_length=64)
-
-
-@api.get("/admin/patients")
-async def list_patients(_: dict = Depends(admin_only)):
-    return await db.patients.find({}, {"_id": 0}).sort("created_at", -1).to_list(2000)
-
-
-@api.post("/admin/patients")
-async def add_patient(body: PatientIn, _: dict = Depends(admin_only)):
-    doc = {**body.model_dump(), "id": new_id(), "whatsapp_status": "opened_in_whatsapp",
-           "whatsapp_opened_at": now_iso(), "created_at": now_iso()}
-    await db.patients.insert_one(doc)
-    doc.pop("_id", None)
-    return doc
-
-
-@api.delete("/admin/patients/{pid}")
-async def delete_patient(pid: str, _: dict = Depends(admin_only)):
-    if (await db.patients.delete_one({"id": pid})).deleted_count == 0:
-        raise HTTPException(404, "Not found")
-    return {"ok": True}
-
-
+# ---------- WhatsApp message templates (no patient data stored) ----------
 class TemplateIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     body: str = Field(min_length=1, max_length=4000)
@@ -667,146 +476,17 @@ async def delete_template(tid: str, _: dict = Depends(admin_only)):
     return {"ok": True}
 
 
-@api.delete("/admin/leads/{lid}")
-async def delete_lead(lid: str, _: dict = Depends(admin_only)):
-    if (await db.leads.delete_one({"id": lid})).deleted_count == 0:
-        raise HTTPException(404, "Not found")
-    return {"ok": True}
-
-
-@api.get("/admin/appointments")
-async def list_appointments(status: Optional[str] = None, _: dict = Depends(admin_only)):
-    q = {"status": status} if status else {}
-    return await db.appointments.find(q, {"_id": 0}).sort("created_at", -1).to_list(5000)
-
-
-class AppointmentPatch(BaseModel):
-    status: Optional[ApptStatus] = None
-    preferred_date: Optional[str] = Field(default=None, max_length=20)
-    preferred_time: Optional[str] = Field(default=None, max_length=30)
-
-
-@api.patch("/admin/appointments/{aid}")
-async def patch_appointment(aid: str, body: AppointmentPatch, _: dict = Depends(admin_only)):
-    changes = {k: v for k, v in body.model_dump().items() if v is not None}
-    if not changes:
-        raise HTTPException(400, "Nothing to update")
-    changes["updated_at"] = now_iso()
-    doc = await db.appointments.find_one_and_update({"id": aid}, {"$set": changes},
-                                                    projection={"_id": 0}, return_document=ReturnDocument.AFTER)
-    if not doc:
-        raise HTTPException(404, "Not found")
-    lead_status = {"confirmed": "confirmed", "completed": "confirmed", "cancelled": "cancelled"}.get(body.status)
-    if lead_status:
-        await db.leads.update_one({"appointment_id": aid}, {"$set": {"status": lead_status, "updated_at": now_iso()}})
-    return doc
-
-
-@api.delete("/admin/appointments/{aid}")
-async def delete_appointment(aid: str, _: dict = Depends(admin_only)):
-    if (await db.appointments.delete_one({"id": aid})).deleted_count == 0:
-        raise HTTPException(404, "Not found")
-    return {"ok": True}
-
-
-def _csv(rows: list, fields: list, filename: str) -> Response:
-    buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
-    w.writeheader()
-    for r in rows:
-        w.writerow({k: r.get(k, "") for k in fields})
-    return Response(content="\ufeff" + buf.getvalue(), media_type="text/csv",
-                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
-
-
-@api.get("/admin/export/leads")
-async def export_leads(_: dict = Depends(admin_only)):
-    rows = await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(10000)
-    return _csv(rows, ["created_at", "name", "mobile", "email", "treatment", "doctor_preference", "request_type", "preferred_date",
-                       "preferred_time", "source", "status", "summary", "notes"], "leads.csv")
-
-
-@api.get("/admin/export/appointments")
-async def export_appointments(_: dict = Depends(admin_only)):
-    rows = await db.appointments.find({}, {"_id": 0}).sort("created_at", -1).to_list(10000)
-    return _csv(rows, ["created_at", "name", "mobile", "email", "treatment", "doctor_preference", "preferred_date", "preferred_time",
-                       "status", "source", "summary", "notes"], "appointments.csv")
-
-
-# ---------- Chatbot ----------
-CHAT_MODEL = ("anthropic", "claude-haiku-5-5")
-
-
-class ChatIn(BaseModel):
-    session_id: str = Field(min_length=8, max_length=64)
-    message: str = Field(min_length=1, max_length=600)
-    lang: Literal["en", "kn"] = "en"
-
-
-async def build_system_prompt(lang: str) -> str:
-    s = await get_settings_doc()
-    services = await db.services.find({}, {"_id": 0}).sort("order", 1).to_list(100)
-    svc = "\n".join(f"- {x['title_en']}: {x['desc_en']}" for x in services)
-    timings = "\n".join(f"- {t['days']}: {t['hours']}" for t in s["timings"])
-    language = "Kannada" if lang == "kn" else "English"
-    return f"""You are Meera, the friendly virtual front-desk assistant for {s['clinic_name']}, a dental clinic in Kalaburagi, Karnataka, India. Introduce yourself as Meera when greeting.
-Reply in {language} (if the visitor writes in another language, reply in theirs). Keep replies short: 1-4 sentences, plain text, no markdown headings.
-
-APPROVED CLINIC INFORMATION (use only this; never invent facts, prices, qualifications, awards, offers or facilities):
-Dentist: {s['dentist_name']}, {s['dentist_experience']} years of professional dental experience.
-Other doctors at the clinic: {', '.join(s.get('team_members') or []) or 'none listed'} (no further details available; do not describe their qualifications or experience).
-About: {s['about_en']}
-Phone: {s['phone']} | WhatsApp: {s['whatsapp']} | Email: {s['email']}
-Address: {s['address']}
-Timings:
-{timings}
-Services:
-{svc}
-
-RULES:
-- Welcome visitors warmly and ask which speciality/treatment they need (from the Services list) if they have not said so.
-- Answer ONLY from the approved clinic information above. Never diagnose, interpret symptoms, prescribe, name medicines or home remedies, or give treatment advice. For any medical question say a doctor must be consulted, and offer to book a visit. For severe swelling, heavy bleeding, trauma or difficulty breathing, advise calling the clinic immediately or visiting the nearest emergency service.
-- For anything outside the approved information (prices, insurance, doctor availability, specific slots, etc.), say the clinic team will call them back, and end with [SHOW_FORM].
-- Never invent or promise doctor availability, and never confirm an appointment. Requests are only requests; the clinic team calls to confirm.
-- Any value written inside [square brackets] is an unconfirmed placeholder: never state it as fact; say the clinic team will confirm that detail.
-- When the visitor wants to book, asks for a callback, or shares intent to visit, end your reply with the exact token [SHOW_FORM] so the website shows a short form (name, phone, speciality, doctor preference, preferred date/time, callback or appointment). Do not collect phone numbers inside the chat text yourself."""
-
-
-@api.post("/chat", dependencies=[Depends(throttle(40))])
-async def chat(body: ChatIn):
-    if await db.chat_messages.count_documents({"session_id": body.session_id}) >= 60:
-        raise HTTPException(429, "Chat limit reached")
-    history = await db.chat_messages.find({"session_id": body.session_id}, {"_id": 0}).sort("created_at", -1).to_list(12)
-    history.reverse()
-    system = await build_system_prompt(body.lang)
-    if history:
-        transcript = "\n".join(f"{m['role'].upper()}: {m['text']}" for m in history)
-        system += f"\n\nCONVERSATION SO FAR:\n{transcript}"
-    await db.chat_messages.insert_one({"session_id": body.session_id, "role": "visitor", "text": body.message,
-                                       "created_at": now_iso()})
-    llm = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=body.session_id,
-                  system_message=system).with_model(*CHAT_MODEL)
-
-    async def gen():
-        parts = []
-        try:
-            async for ev in llm.stream_message(UserMessage(text=body.message)):
-                if isinstance(ev, TextDelta):
-                    parts.append(ev.content)
-                    yield f"data: {json.dumps({'delta': ev.content})}\n\n"
-                elif isinstance(ev, StreamDone):
-                    break
-        except Exception as exc:
-            logger.error("chat error: %s", exc)
-            yield f"data: {json.dumps({'error': 'unavailable'})}\n\n"
-        text = "".join(parts)
-        if text:
-            await db.chat_messages.insert_one({"session_id": body.session_id, "role": "assistant", "text": text,
-                                               "created_at": now_iso()})
-        yield "data: [DONE]\n\n"
-
-    return StreamingResponse(gen(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+# ---------- Content backup ----------
+@api.get("/admin/backup")
+async def backup(_: dict = Depends(admin_only)):
+    return {
+        "exported_at": now_iso(),
+        "settings": await get_settings_doc(),
+        "services": await db.services.find({}, {"_id": 0}).to_list(500),
+        "gallery": await db.gallery.find({}, {"_id": 0}).to_list(500),
+        "testimonials": await db.testimonials.find({}, {"_id": 0}).to_list(500),
+        "templates": await db.wa_templates.find({}, {"_id": 0}).to_list(200),
+    }
 
 
 @api.get("/")
@@ -826,6 +506,8 @@ app.add_middleware(
 )
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+PATIENT_COLLECTIONS = ["leads", "appointments", "patients", "chat_messages"]
 
 
 async def seed():
@@ -851,20 +533,23 @@ async def seed():
             await db.settings.update_one({"key": "site"}, {"$set": fix})
     if await db.services.count_documents({}) == 0:
         await db.services.insert_many([dict(s) for s in DEFAULT_SERVICES])
-    await db.leads.update_many({"status": "converted"}, {"$set": {"status": "confirmed"}})
-    await db.leads.update_many({"status": "closed"}, {"$set": {"status": "cancelled"}})
-    if await db.wa_templates.count_documents({}) == 0:
+    if not await db.settings.find_one({"key": "templates_v3"}):
+        await db.wa_templates.delete_many({})
         await db.wa_templates.insert_many([{"id": new_id(), "name": n, "body": b, "order": i} for i, (n, b) in enumerate(WA_TEMPLATES)])
-    flag = await db.settings.find_one({"key": "gallery_v1"})
-    if not flag:
+        await db.settings.insert_one({"key": "templates_v3", "done": True})
+    if not await db.settings.find_one({"key": "gallery_v1"}):
         old_imgs = [g["image_id"] async for g in db.gallery.find({"image_id": {"$nin": [None, ""]}}, {"image_id": 1})]
         await db.images.delete_many({"id": {"$in": old_imgs}})
         await db.gallery.delete_many({})
         await db.gallery.insert_many([{"id": new_id(), "src": f"/gallery/{f}", "image_id": "", "caption": c, "featured": i == 0,
                                        "order": i, "created_at": now_iso()} for i, (f, c) in enumerate(GALLERY_SEED)])
         await db.settings.insert_one({"key": "gallery_v1", "done": True})
-    for old, new in RETIRED_ROLES.items():
-        await db.users.update_many({"role": old}, {"$set": {"role": new}})
+    if not await db.settings.find_one({"key": "purge_patient_data_v1"}):
+        for name in PATIENT_COLLECTIONS:
+            await db[name].delete_many({})
+        await db.settings.insert_one({"key": "purge_patient_data_v1", "done": True, "at": now_iso()})
+    for old_role, new_role in RETIRED_ROLES.items():
+        await db.users.update_many({"role": old_role}, {"$set": {"role": new_role}})
 
 
 @app.on_event("startup")

@@ -8,7 +8,7 @@ const Shell = ({ children }) => (
       <Link to="/" className="flex items-center gap-3"><ToothMark className="h-10 w-10" /><span className="font-semibold">Trupti Dental Clinic</span></Link>
       <div>
         <h1 className="text-3xl font-bold">Clinic Admin Dashboard</h1>
-        <p className="mt-3 max-w-sm text-slate-400">Manage enquiries, appointments and website content. Access is limited to approved clinic staff.</p>
+        <p className="mt-3 max-w-sm text-slate-400">Manage website content and WhatsApp enquiries. Access is limited to approved clinic staff.</p>
       </div>
       <p className="text-xs text-slate-500">Kalaburagi, Karnataka</p>
     </div>

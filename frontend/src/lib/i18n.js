@@ -2,7 +2,7 @@ export const STRINGS = {
   en: {
     nav_home: "Home", nav_about: "About", nav_services: "Services", nav_tech: "Technology & Safety", nav_gallery: "Gallery",
     nav_testimonials: "Testimonials", nav_faq: "FAQ", nav_contact: "Contact", nav_privacy: "Privacy Policy",
-    book: "Book Appointment", whatsapp: "WhatsApp Us", call: "Call Now",
+    book: "Book Appointment", whatsapp: "WhatsApp Us", enquire_wa: "Enquire on WhatsApp", call: "Call Now",
     hero_over: "Dental care in Kalaburagi",
     hero_sub: "Gentle, honest and professional dental care for your whole family, led by",
     years_exp: "years of professional dental experience",
@@ -55,7 +55,7 @@ export const STRINGS = {
   kn: {
     nav_home: "ಮುಖಪುಟ", nav_about: "ನಮ್ಮ ಬಗ್ಗೆ", nav_services: "ಸೇವೆಗಳು", nav_tech: "ತಂತ್ರಜ್ಞಾನ ಮತ್ತು ಸುರಕ್ಷತೆ", nav_gallery: "ಗ್ಯಾಲರಿ",
     nav_testimonials: "ಅಭಿಪ್ರಾಯಗಳು", nav_faq: "ಪ್ರಶ್ನೆಗಳು", nav_contact: "ಸಂಪರ್ಕ", nav_privacy: "ಗೌಪ್ಯತಾ ನೀತಿ",
-    book: "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ", whatsapp: "ವಾಟ್ಸಾಪ್ ಮಾಡಿ", call: "ಕರೆ ಮಾಡಿ",
+    book: "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ", whatsapp: "ವಾಟ್ಸಾಪ್ ಮಾಡಿ", enquire_wa: "ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ವಿಚಾರಿಸಿ", call: "ಕರೆ ಮಾಡಿ",
     hero_over: "ಕಲಬುರಗಿಯಲ್ಲಿ ದಂತ ಆರೈಕೆ",
     hero_sub: "ನಿಮ್ಮ ಇಡೀ ಕುಟುಂಬಕ್ಕೆ ಮೃದು, ಪ್ರಾಮಾಣಿಕ ಮತ್ತು ವೃತ್ತಿಪರ ದಂತ ಆರೈಕೆ —",
     years_exp: "ವರ್ಷಗಳ ವೃತ್ತಿಪರ ದಂತ ವೈದ್ಯಕೀಯ ಅನುಭವ",
@@ -109,21 +109,21 @@ export const STRINGS = {
 
 export const FAQS = {
   en: [
-    ["How do I book an appointment?", "Use the Book Appointment form on this website, chat with our assistant, or message us on WhatsApp. Our team will call you to confirm the date and time."],
+    ["How do I book an appointment?", "Message us on WhatsApp using the button on any page, or call the clinic. Our team will confirm a convenient date and time with you."],
     ["Is a root canal treatment painful?", "RCT is done under local anaesthesia, so most patients feel comfortable during the procedure. The dentist will explain what to expect for your specific case."],
     ["How often should I get a dental checkup?", "Most people benefit from a checkup and cleaning every six months. The dentist may suggest a different schedule based on your oral health."],
     ["Do you treat children?", "Yes. We provide gentle dental care for children, including checkups and preventive care."],
     ["What should I bring to my first visit?", "Please bring any previous dental records or X-rays and a list of medicines you currently take."],
-    ["Can I ask a medical question in the chat?", "Our chat assistant shares general clinic information only. For any symptoms or clinical questions, please book a visit so the dentist can examine you."],
+    ["Can I ask a medical question on WhatsApp?", "For any symptoms or clinical questions, please visit the clinic so the dentist can examine you. Our team can help you arrange a visit."],
     ["What are the treatment costs?", "Costs depend on your examination and treatment plan. Our team will explain the charges before any treatment begins."],
   ],
   kn: [
-    ["ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಹೇಗೆ ಬುಕ್ ಮಾಡುವುದು?", "ಈ ವೆಬ್‌ಸೈಟ್‌ನ ಬುಕಿಂಗ್ ಫಾರ್ಮ್ ಬಳಸಿ, ನಮ್ಮ ಸಹಾಯಕನೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಿ ಅಥವಾ ವಾಟ್ಸಾಪ್ ಮಾಡಿ. ದಿನಾಂಕ ಮತ್ತು ಸಮಯ ದೃಢೀಕರಿಸಲು ನಮ್ಮ ತಂಡ ಕರೆ ಮಾಡುತ್ತದೆ."],
+    ["ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಹೇಗೆ ಬುಕ್ ಮಾಡುವುದು?", "ಯಾವುದೇ ಪುಟದಲ್ಲಿರುವ ವಾಟ್ಸಾಪ್ ಬಟನ್ ಬಳಸಿ ನಮಗೆ ಸಂದೇಶ ಕಳುಹಿಸಿ ಅಥವಾ ಕ್ಲಿನಿಕ್‌ಗೆ ಕರೆ ಮಾಡಿ. ನಮ್ಮ ತಂಡ ನಿಮಗೆ ಅನುಕೂಲವಾದ ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ದೃಢೀಕರಿಸುತ್ತದೆ."],
     ["ರೂಟ್ ಕೆನಾಲ್ ಚಿಕಿತ್ಸೆ ನೋವಿನಿಂದ ಕೂಡಿದೆಯೇ?", "RCT ಯನ್ನು ಸ್ಥಳೀಯ ಅರಿವಳಿಕೆಯಲ್ಲಿ ಮಾಡಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಹೆಚ್ಚಿನ ರೋಗಿಗಳಿಗೆ ಆರಾಮವಾಗಿರುತ್ತದೆ. ನಿಮ್ಮ ಪ್ರಕರಣದ ಬಗ್ಗೆ ವೈದ್ಯರು ವಿವರಿಸುತ್ತಾರೆ."],
     ["ಎಷ್ಟು ಬಾರಿ ದಂತ ತಪಾಸಣೆ ಮಾಡಿಸಬೇಕು?", "ಹೆಚ್ಚಿನವರಿಗೆ ಆರು ತಿಂಗಳಿಗೊಮ್ಮೆ ತಪಾಸಣೆ ಮತ್ತು ಸ್ವಚ್ಛಗೊಳಿಸುವಿಕೆ ಉಪಯುಕ್ತ. ನಿಮ್ಮ ಆರೋಗ್ಯದ ಆಧಾರದ ಮೇಲೆ ವೈದ್ಯರು ಬೇರೆ ಸಲಹೆ ನೀಡಬಹುದು."],
     ["ನೀವು ಮಕ್ಕಳಿಗೆ ಚಿಕಿತ್ಸೆ ನೀಡುತ್ತೀರಾ?", "ಹೌದು. ತಪಾಸಣೆ ಮತ್ತು ತಡೆಗಟ್ಟುವ ಆರೈಕೆ ಸೇರಿದಂತೆ ಮಕ್ಕಳಿಗೆ ಮೃದು ದಂತ ಆರೈಕೆ ನೀಡುತ್ತೇವೆ."],
     ["ಮೊದಲ ಭೇಟಿಗೆ ಏನು ತರಬೇಕು?", "ಹಿಂದಿನ ದಂತ ದಾಖಲೆಗಳು ಅಥವಾ ಎಕ್ಸ್-ರೇಗಳು ಮತ್ತು ನೀವು ಸೇವಿಸುತ್ತಿರುವ ಔಷಧಿಗಳ ಪಟ್ಟಿಯನ್ನು ತನ್ನಿ."],
-    ["ಚಾಟ್‌ನಲ್ಲಿ ವೈದ್ಯಕೀಯ ಪ್ರಶ್ನೆ ಕೇಳಬಹುದೇ?", "ನಮ್ಮ ಚಾಟ್ ಸಹಾಯಕ ಸಾಮಾನ್ಯ ಕ್ಲಿನಿಕ್ ಮಾಹಿತಿಯನ್ನು ಮಾತ್ರ ನೀಡುತ್ತದೆ. ಯಾವುದೇ ಲಕ್ಷಣಗಳಿಗೆ ದಯವಿಟ್ಟು ವೈದ್ಯರ ಭೇಟಿಗೆ ಬುಕ್ ಮಾಡಿ."],
+    ["ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ವೈದ್ಯಕೀಯ ಪ್ರಶ್ನೆ ಕೇಳಬಹುದೇ?", "ಯಾವುದೇ ಲಕ್ಷಣಗಳಿಗೆ ದಯವಿಟ್ಟು ಕ್ಲಿನಿಕ್‌ಗೆ ಭೇಟಿ ನೀಡಿ, ವೈದ್ಯರು ತಪಾಸಣೆ ಮಾಡುತ್ತಾರೆ."],
     ["ಚಿಕಿತ್ಸೆಯ ವೆಚ್ಚ ಎಷ್ಟು?", "ವೆಚ್ಚವು ತಪಾಸಣೆ ಮತ್ತು ಚಿಕಿತ್ಸಾ ಯೋಜನೆಯನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ. ಚಿಕಿತ್ಸೆಗೆ ಮುನ್ನ ನಮ್ಮ ತಂಡ ಶುಲ್ಕವನ್ನು ವಿವರಿಸುತ್ತದೆ."],
   ],
 };

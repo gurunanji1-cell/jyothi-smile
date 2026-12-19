@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
-import Chatbot from "@/components/site/Chatbot";
+import { FloatingWhatsApp, Announcement } from "@/components/site/WhatsAppCta";
 
 export default function PublicLayout() {
   const { pathname } = useLocation();
@@ -11,10 +11,11 @@ export default function PublicLayout() {
   }, [pathname]);
   return (
     <div className="font-body flex min-h-screen flex-col bg-white">
+      <Announcement />
       <Header />
       <main className="flex-1"><Outlet /></main>
       <Footer />
-      <Chatbot />
+      <FloatingWhatsApp />
     </div>
   );
 }

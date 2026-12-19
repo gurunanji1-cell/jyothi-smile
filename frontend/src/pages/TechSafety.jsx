@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ShieldPlus, ScanLine, Sparkles, CalendarCheck, ArrowRight, Check } from "lucide-react";
+import { ShieldPlus, ScanLine, Sparkles, MessageCircle, ArrowRight, Check } from "lucide-react";
+import { WaLink } from "@/components/site/WhatsAppCta";
 import { usePageTitle } from "@/context/AppContext";
 import { PageHero } from "@/components/site/PublicLayout";
 
@@ -110,11 +111,11 @@ export default function TechPage() {
         <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 py-16 md:flex-row md:items-center lg:px-8">
           <div>
             <h2 className="font-display text-4xl font-medium text-white">Ready for comfortable, careful dental care?</h2>
-            <p className="mt-2 text-teal-50">Book your visit and our team will call you to confirm.</p>
+            <p className="mt-2 text-teal-50">Message us on WhatsApp and our team will get back to you.</p>
           </div>
-          <Link to="/book" data-testid="tech-book-btn" className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-base font-semibold text-teal-800 shadow-lg transition-transform hover:-translate-y-1">
-            <CalendarCheck className="h-5 w-5" /> Book Appointment
-          </Link>
+          <WaLink testid="tech-whatsapp-btn" className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-base font-semibold text-teal-800 shadow-lg transition-transform hover:-translate-y-1">
+            <MessageCircle className="h-5 w-5" /> Enquire on WhatsApp
+          </WaLink>
         </div>
       </section>
     </>

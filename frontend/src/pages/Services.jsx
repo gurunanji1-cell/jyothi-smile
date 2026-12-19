@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { WaLink } from "@/components/site/WhatsAppCta";
 import { useLang, useSite, usePageTitle } from "@/context/AppContext";
 import { PageHero } from "@/components/site/PublicLayout";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
@@ -29,8 +30,8 @@ export default function Services() {
               </div>
               <h2 className="mt-8 font-display text-2xl font-semibold leading-tight text-slate-900">{pick(s, "title")}</h2>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{pick(s, "desc")}</p>
-              <Link to={`/book?treatment=${encodeURIComponent(s.title_en)}`} data-testid={`service-book-${s.slug}`}
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 transition-[gap] hover:gap-2.5">{t("learn_more")} <ArrowRight className="h-4 w-4" /></Link>
+              <WaLink testid={`service-whatsapp-${s.slug}`}
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 transition-[gap] hover:gap-2.5">{t("enquire_wa")} <ArrowRight className="h-4 w-4" /></WaLink>
             </article>
           ))}
         </div>

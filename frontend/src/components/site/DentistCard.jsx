@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { CalendarCheck } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { WaLink } from "@/components/site/WhatsAppCta";
 import { useLang, useSite } from "@/context/AppContext";
 import { imageUrl } from "@/lib/api";
 
@@ -12,7 +13,7 @@ export function TeamGrid() {
   const { t } = useLang();
   const { settings: s } = useSite();
   if (!s) return null;
-  const team = [{ name: s.dentist_name, sub: `${s.dentist_experience} ${t("years_exp")}` }, ...(s.team_members || []).map((n) => ({ name: n }))];
+  const team = [{ name: s.dentist_name, qualification: s.dentist_qualification, sub: `${s.dentist_experience} ${t("years_exp")}` }, ...(s.team_members || [])];
   return (
     <div className="mt-24" data-testid="doctors-team">
       <p className="font-accent text-xs uppercase tracking-[0.25em] text-teal-700">{t("our_doctors")}</p>
@@ -23,6 +24,7 @@ export function TeamGrid() {
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-teal-700 font-display text-2xl font-semibold text-white">{initialsOf(d.name)}</span>
             <div>
               <p className="font-display text-2xl font-semibold leading-tight text-slate-900" data-testid={`doctor-name-${i}`}>{d.name}</p>
+              {d.qualification && <p className="mt-1 text-sm font-medium text-teal-700" data-testid={`doctor-qualification-${i}`}>{d.qualification}</p>}
               <p className="mt-1 text-sm text-slate-500">{d.sub || s.clinic_name}</p>
             </div>
           </div>
@@ -57,12 +59,12 @@ export default function DentistCard() {
       <div className="lg:col-span-7 lg:pl-8">
         <p className="font-accent text-xs uppercase tracking-[0.25em] text-teal-700">{t("meet")}</p>
         <h2 className="mt-3 font-display text-4xl font-medium tracking-tight text-slate-900 sm:text-5xl" data-testid="dentist-name">{s.dentist_name}</h2>
-        <p className="mt-2 text-base font-medium text-sky-700">{s.dentist_experience} {t("years_exp")}</p>
+        <p className="mt-2 text-base font-medium text-sky-700">{s.dentist_qualification && <span className="block text-teal-700" data-testid="dentist-qualification">{s.dentist_qualification}</span>}{s.dentist_experience} {t("years_exp")}</p>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg">{pick(s, "dentist_bio")}</p>
-        <Link to="/book" data-testid="dentist-book-btn"
+        <WaLink testid="dentist-whatsapp-btn"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-teal-800">
-          <CalendarCheck className="h-4 w-4" /> {t("book")}
-        </Link>
+          <MessageCircle className="h-4 w-4" /> {t("enquire_wa")}
+        </WaLink>
       </div>
     </div>
   );

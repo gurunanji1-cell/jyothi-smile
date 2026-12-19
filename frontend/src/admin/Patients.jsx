@@ -6,12 +6,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAdminApi, PageHeader, fmtDate } from "@/admin/shared";
+import { useAdminApi, PageHeader } from "@/admin/shared";
 import { useSite } from "@/context/AppContext";
 import { todayStr } from "@/lib/api";
 
 const fill = (body, f) => body
-  .replaceAll("[Patient Name]", f.name.trim() || "[Patient Name]")
+  .replaceAll("[Patient Name]", f.name.trim() || "Patient")
   .replaceAll("[Dentist Name]", f.dentist_name)
   .replaceAll("[Date]", f.consultation_date || "[Date]");
 
@@ -66,58 +66,39 @@ export default function Patients() {
   const dentist = settings?.dentist_name || "Dr. Nagaraj B Gurunanji";
   const [templates, setTemplates] = useState([]);
   const [tid, setTid] = useState("");
-  const [rows, setRows] = useState([]);
   const [f, setF] = useState({ name: "", country_code: "+91", mobile: "", consultation_date: todayStr(), dentist_name: dentist });
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState({});
-  const [busy, setBusy] = useState(false);
 
   const loadT = useCallback(() => api("get", "/admin/templates").then((t) => { setTemplates(t); return t; }), [api]);
-  const loadP = useCallback(() => api("get", "/admin/patients").then(setRows), [api]);
   useEffect(() => {
     loadT().then((t) => { if (t[0]) { setTid(t[0].id); setMsg(t[0].body); } }).catch(() => {});
-    loadP().catch(() => {});
-  }, [loadT, loadP]);
+  }, [loadT]);
 
   const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setErr({ ...err, [k]: "" }); };
   const pick = (id) => { setTid(id); const t = templates.find((x) => x.id === id); if (t) setMsg(t.body); };
   const finalMsg = fill(msg, f);
 
-  const send = async () => {
+  const send = () => {
     const e = {};
-    if (f.name.trim().length < 2) e.name = "Patient name is required";
     const digits = f.mobile.replace(/\D/g, "");
     if (f.country_code === "+91" ? !/^[6-9]\d{9}$/.test(digits) : !/^\d{6,14}$/.test(digits)) e.mobile = "Enter a valid mobile number";
     if (!/^\+\d{1,4}$/.test(f.country_code)) e.country_code = "Invalid code";
     if (!finalMsg.trim()) e.msg = "Message is required";
     setErr(e);
     if (Object.keys(e).length) return;
-    const url = `https://wa.me/${f.country_code.replace("+", "")}${digits}?text=${encodeURIComponent(finalMsg)}`;
-    window.open(url, "_blank", "noopener");
-    setBusy(true);
-    try {
-      await api("post", "/admin/patients", { ...f, mobile: digits, message: finalMsg, template_id: tid });
-      toast.success("Saved. WhatsApp opened — review and press Send there.");
-      setF({ ...f, name: "", mobile: "" });
-      loadP();
-    } catch {
-      toast.error("Could not save the patient entry");
-    }
-    setBusy(false);
-  };
-  const del = async (p) => {
-    if (!window.confirm(`Delete ${p.name}?`)) return;
-    await api("delete", `/admin/patients/${p.id}`);
-    setRows((r) => r.filter((x) => x.id !== p.id));
+    window.open(`https://wa.me/${f.country_code.replace("+", "")}${digits}?text=${encodeURIComponent(finalMsg)}`, "_blank", "noopener");
+    toast.success("WhatsApp opened — review the message and press Send there.");
+    setF({ ...f, name: "", mobile: "" });
   };
 
   return (
     <>
-      <PageHeader title="Patient Management" sub="Add a post-consultation entry and send a personalised WhatsApp message." />
+      <PageHeader title="WhatsApp Enquiries" sub="Type a number, pick a template and open WhatsApp. Nothing you enter here is saved." />
       <div className="grid gap-4 xl:grid-cols-3">
         <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5 xl:col-span-2" data-testid="patient-form">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5"><Label>Patient name *</Label><Input value={f.name} onChange={set("name")} data-testid="patient-name-input" />{err.name && <p className="text-xs text-red-600">{err.name}</p>}</div>
+            <div className="space-y-1.5"><Label>Patient name (optional, fills [Patient Name])</Label><Input value={f.name} onChange={set("name")} data-testid="patient-name-input" /></div>
             <div className="space-y-1.5"><Label>Mobile number *</Label>
               <div className="flex gap-2">
                 <Input value={f.country_code} onChange={set("country_code")} className="w-20" data-testid="patient-country-code-input" />
@@ -125,7 +106,7 @@ export default function Patients() {
               </div>
               {(err.mobile || err.country_code) && <p className="text-xs text-red-600" data-testid="patient-mobile-error">{err.mobile || err.country_code}</p>}
             </div>
-            <div className="space-y-1.5"><Label>Consultation date</Label><Input type="date" value={f.consultation_date} onChange={set("consultation_date")} data-testid="patient-date-input" /></div>
+            <div className="space-y-1.5"><Label>Date (fills [Date])</Label><Input type="date" value={f.consultation_date} onChange={set("consultation_date")} data-testid="patient-date-input" /></div>
             <div className="space-y-1.5"><Label>Dentist name</Label><Input value={f.dentist_name} onChange={set("dentist_name")} data-testid="patient-dentist-input" /></div>
           </div>
           <div className="space-y-1.5"><Label>Template</Label>
@@ -137,30 +118,14 @@ export default function Patients() {
             {err.msg && <p className="text-xs text-red-600">{err.msg}</p>}
             <p className="text-xs text-slate-500">[Patient Name], [Dentist Name] and [Date] are filled in automatically when sending.</p>
           </div>
-          <button onClick={send} disabled={busy} data-testid="send-whatsapp-btn"
+          <button onClick={send} data-testid="send-whatsapp-btn"
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-6 py-4 text-base font-bold uppercase tracking-wide text-white shadow-sm transition-[filter] hover:brightness-95 disabled:opacity-60">
-            <MessageCircle className="h-5 w-5" /> Send WhatsApp Message
+            <MessageCircle className="h-5 w-5" /> Send via WhatsApp
           </button>
-          <p className="text-xs text-slate-500">Opens WhatsApp with the message ready. You review it and press Send in WhatsApp. Direct sending through the WhatsApp Business API is not set up, so the dashboard records "Opened in WhatsApp" and never marks a message as delivered.</p>
+          <p className="text-xs text-slate-500">Opens WhatsApp with the recipient and message ready; you press Send inside WhatsApp. Names, numbers and messages are never stored, and no history is kept.</p>
         </section>
         <TemplateManager templates={templates} reload={loadT} />
       </div>
-      <section className="mt-4 rounded-lg border border-slate-200 bg-white" data-testid="patients-list">
-        <h2 className="border-b border-slate-200 px-5 py-3 font-semibold">Recent patients</h2>
-        <ul className="divide-y divide-slate-100">
-          {rows.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm" data-testid="patient-row">
-              <div><p className="font-medium text-slate-900">{p.name} <span className="text-slate-500">· {p.country_code} {p.mobile}</span></p>
-                <p className="text-xs text-slate-500">Consulted {p.consultation_date} · {p.dentist_name} · Opened in WhatsApp {fmtDate(p.whatsapp_opened_at)} (not confirmed delivered)</p></div>
-              <div className="flex gap-2">
-                <a href={`https://wa.me/${p.country_code.replace("+", "")}${p.mobile}?text=${encodeURIComponent(p.message)}`} target="_blank" rel="noreferrer" className="rounded-md bg-[#25D366] px-2.5 py-1.5 text-xs font-semibold text-white" data-testid={`patient-wa-${p.id}`}>WhatsApp</a>
-                <button onClick={() => del(p)} className="rounded-md border border-slate-200 p-1.5 text-slate-500 hover:text-red-600" data-testid={`patient-delete-${p.id}`}><Trash2 className="h-4 w-4" /></button>
-              </div>
-            </li>
-          ))}
-          {!rows.length && <li className="px-5 py-8 text-center text-sm text-slate-500">No patient entries yet.</li>}
-        </ul>
-      </section>
     </>
   );
 }

@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, Link } from "react-router-dom";
 import { Show, UserButton } from "@clerk/react";
-import { LayoutDashboard, Users, CalendarDays, Settings, Image, MessageSquareQuote, ShieldCheck, ExternalLink, Menu, X, UserPlus } from "lucide-react";
+import { Settings, Image, MessageSquareQuote, ShieldCheck, ExternalLink, Menu, X, MessageCircle } from "lucide-react";
 import { useAdminApi } from "@/admin/shared";
 import TwoFactorGate, { useIdleLogout } from "@/admin/TwoFactor";
 
 const NAV = [
-  ["/admin", "Overview", LayoutDashboard, "overview"], ["/admin/leads", "Leads & Enquiries", Users, "leads"],
-  ["/admin/appointments", "Appointments", CalendarDays, "appointments"], ["/admin/patients", "Patient Management", UserPlus, "patients"],
-  ["/admin/website", "Website Content", Settings, "website"],
+  ["/admin", "WhatsApp Enquiries", MessageCircle, "whatsapp"], ["/admin/website", "Website Content", Settings, "website"],
   ["/admin/gallery", "Gallery", Image, "gallery"], ["/admin/testimonials", "Testimonials", MessageSquareQuote, "testimonials"],
   ["/admin/users", "Staff Access", ShieldCheck, "users"],
 ];

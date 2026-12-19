@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Menu, X, CalendarCheck } from "lucide-react";
+import { Menu, X, MessageCircle } from "lucide-react";
+import { WaLink } from "@/components/site/WhatsAppCta";
 import { Logo } from "@/components/site/Logo";
 import { useLang } from "@/context/AppContext";
 
@@ -39,10 +40,10 @@ export default function Header() {
         </nav>
         <div className="flex items-center gap-3">
           <div className="hidden sm:block"><LangToggle /></div>
-          <Link to="/book" data-testid="header-book-btn"
+          <WaLink testid="header-whatsapp-btn"
             className="hidden items-center gap-2 rounded-full bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-lg md:inline-flex">
-            <CalendarCheck className="h-4 w-4" /> {t("book")}
-          </Link>
+            <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
+          </WaLink>
           <button className="rounded-full p-2 text-slate-700 xl:hidden" onClick={() => setOpen(!open)} data-testid="mobile-menu-btn" aria-label="Menu">
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -59,8 +60,8 @@ export default function Header() {
           </nav>
           <div className="mt-4 flex items-center justify-between gap-3">
             <LangToggle />
-            <Link to="/book" onClick={() => setOpen(false)} data-testid="mobile-book-btn"
-              className="rounded-full bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white">{t("book")}</Link>
+            <WaLink onClick={() => setOpen(false)} testid="mobile-whatsapp-btn"
+              className="rounded-full bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white">{t("whatsapp")}</WaLink>
           </div>
         </div>
       )}

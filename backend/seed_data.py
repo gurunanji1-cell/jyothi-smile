@@ -25,7 +25,10 @@ DEFAULT_SETTINGS = {
     "dentist_bio_en": "Dr. Nagaraj B Gurunanji brings more than 25 years of professional dental experience to every patient at Trupti Dental Clinic. He believes in honest advice, clear communication and treatment plans that put the patient's comfort first.",
     "dentist_bio_kn": "ಡಾ. ನಾಗರಾಜ್ ಬಿ ಗುರುನಂಜಿ ಅವರು 25 ಕ್ಕೂ ಹೆಚ್ಚು ವರ್ಷಗಳ ವೃತ್ತಿಪರ ದಂತ ವೈದ್ಯಕೀಯ ಅನುಭವವನ್ನು ಹೊಂದಿದ್ದಾರೆ. ಪ್ರಾಮಾಣಿಕ ಸಲಹೆ, ಸ್ಪಷ್ಟ ಸಂವಹನ ಮತ್ತು ರೋಗಿಯ ಆರಾಮಕ್ಕೆ ಮೊದಲ ಆದ್ಯತೆ ನೀಡುವ ಚಿಕಿತ್ಸಾ ಯೋಜನೆಗಳಲ್ಲಿ ಅವರು ನಂಬಿಕೆ ಇಟ್ಟಿದ್ದಾರೆ.",
     "dentist_photo_id": "",
-    "team_members": ["Dr. Manjula N Gurunanji", "Dr. Prajwal Horkeri"],
+    "dentist_qualification": "",
+    "team_members": [{"name": "Dr. Manjula N Gurunanji", "qualification": ""}, {"name": "Dr. Prajwal Horkeri", "qualification": ""}],
+    "announcement_en": "",
+    "announcement_kn": "",
     "phone": "+91 97433 73007",
     "whatsapp": "+919743373007",
     "email": "[clinic-email@example.com]",
@@ -82,6 +85,24 @@ DEFAULT_SERVICES = [
 _SIGN = "\n\nRegards,\n[Dentist Name]\nTrupti Dental Clinic\nKalaburagi, Karnataka."
 
 WA_TEMPLATES = [
+    ("General enquiry response",
+     "Hello [Patient Name],\nThank you for contacting Trupti Dental Clinic. We have received your enquiry and will be happy to help.\n"
+     "Please let us know a convenient time to call you, or reply here with your question." + _SIGN),
+    ("Appointment confirmation",
+     "Dear [Patient Name],\nYour appointment at Trupti Dental Clinic is confirmed for [Date] at [Time].\n"
+     "Please arrive 10 minutes early. If you need to reschedule, kindly let us know." + _SIGN),
+    ("Appointment reminder",
+     "Dear [Patient Name],\nThis is a friendly reminder of your appointment at Trupti Dental Clinic on [Date] at [Time].\n"
+     "We look forward to seeing you." + _SIGN),
+    ("Follow-up message",
+     "Dear [Patient Name],\nWe hope you are doing well after your recent visit to Trupti Dental Clinic.\n"
+     "If you have any questions or discomfort, please contact the clinic and we will be happy to help." + _SIGN),
+    ("Thank-you message",
+     "Dear [Patient Name],\nThank you for visiting Trupti Dental Clinic.\nWe appreciate your trust in us for your dental care.\n"
+     "Wishing you good health and a beautiful smile!" + _SIGN),
+]
+
+_UNUSED_OLD = [
     ("Post-consultation thank-you",
      "Dear [Patient Name],\nThank you for visiting Trupti Dental Clinic.\nWe appreciate your trust in us for your dental care.\n"
      "If you have any questions or need further assistance, please feel free to contact us.\nWishing you good health and a beautiful smile!"
