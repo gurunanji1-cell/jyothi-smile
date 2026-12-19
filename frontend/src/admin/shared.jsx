@@ -4,8 +4,9 @@ import { useAuth } from "@clerk/react";
 import { MessageCircle, Download } from "lucide-react";
 import { toast } from "sonner";
 import { API, waLink } from "@/lib/api";
+import { LOCAL_AUTH, useLocalAdminApi } from "@/admin/LocalAuth";
 
-export function useAdminApi() {
+function useClerkAdminApi() {
   const { getToken } = useAuth();
   return useCallback(async (method, url, data, extra = {}) => {
     const token = await getToken();
@@ -21,6 +22,8 @@ export function useAdminApi() {
     }
   }, [getToken]);
 }
+
+export const useAdminApi = LOCAL_AUTH ? useLocalAdminApi : useClerkAdminApi;
 
 export const fmtDate = (iso) => {
   if (!iso) return "—";

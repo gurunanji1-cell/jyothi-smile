@@ -21,6 +21,7 @@ User choices: AI chatbot (Claude), English + Kannada, WhatsApp +919398274301, lo
 - Clinic owner/staff managing enquiries and content.
 
 ## Implemented (2026-11-21)
+- 2026-12-19 (b): Clerk app renamed "Trupti Dental Clinic" (sign-in box). Built MilesWeb Node.js package in `/app/milesweb`: Express server (server.js, lib/store|auth|totp|validate), file storage data/content.json (+30 rolling backups, uploads in data/uploads), seed/content.json exported from Mongo (`scripts/export_milesweb_seed.py`). Own login: username + bcrypt password (`npm run set-admin`, no hardcoded creds) + authenticator-app code (TOTP, QR at first sign-in, no replay), 5-fail 15-min lockout, 15-min idle/12-h max session, HttpOnly SameSite=Strict cookie + X-TDC header CSRF guard. Frontend build flag REACT_APP_AUTH_MODE=local (LocalAuth.jsx) via `milesweb/build-frontend.sh` → milesweb/public. Emergent preview still runs FastAPI + Clerk unchanged. Verified locally (curl + browser login/dashboard).
 - 2026-12-19: Cost reduction. Removed booking forms/pages, AI chatbot (no AI calls), appointments, leads, patient management, CSV exports, chat logs; one-time purge of leads/appointments/patients/chat_messages (flag purge_patient_data_v1). All CTAs -> WhatsApp (fixed message) + floating WhatsApp button. Admin: WhatsApp Enquiries tool (nothing stored, 5 templates), Website Content (doctor qualifications, other doctors, announcement banner, JSON backup download), Gallery, Testimonials, Staff Access. Remaining: FastAPI + MongoDB (content only), Clerk login, Emergent email for 2FA code. MilesWeb Node.js migration NOT done (needs backend rewrite + file storage + own auth).
 - 2026-12-17: Hero replaced with enhanced dentist photo (/images/hero-dentist.webp). Gallery: 5 clinic photos enhanced (PIL) to WebP 1600px in /frontend/public/gallery, seeded once into gallery (flag settings.gallery_v1, replaces earlier items), "prime" featured first, grid + lightbox with prev/next.
 - 2026-12-08: "Advanced Technology & Patient Safety" home section (after services) + /technology page + nav link; images cropped via CSS from user's uploaded artwork (public asset URL) and existing treatment-room photo.
@@ -35,5 +36,6 @@ User choices: AI chatbot (Claude), English + Kannada, WhatsApp +919398274301, lo
 Clinic email, street address/PIN, timings, map location text, dentist photo, gallery photos, testimonials (none seeded).
 
 ## Backlog
+- P1: Test the MilesWeb package on the real MilesWeb account after upload.
 - P1: Email/WhatsApp notification to owner on new booking.
 - P2: Shadcn calendar date picker; split server.py into routers; Kannada review by a native speaker.

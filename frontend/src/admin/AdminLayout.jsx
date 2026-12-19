@@ -4,12 +4,14 @@ import { Show, UserButton } from "@clerk/react";
 import { Settings, Image, MessageSquareQuote, ShieldCheck, ExternalLink, Menu, X, MessageCircle } from "lucide-react";
 import { useAdminApi } from "@/admin/shared";
 import TwoFactorGate, { useIdleLogout } from "@/admin/TwoFactor";
+import { LOCAL_AUTH, LocalAccountButton, LocalAdminGate, useLocalIdleLogout } from "@/admin/LocalAuth";
 
-const NAV = [
+const ALL_NAV = [
   ["/admin", "WhatsApp Enquiries", MessageCircle, "whatsapp"], ["/admin/website", "Website Content", Settings, "website"],
   ["/admin/gallery", "Gallery", Image, "gallery"], ["/admin/testimonials", "Testimonials", MessageSquareQuote, "testimonials"],
   ["/admin/users", "Staff Access", ShieldCheck, "users"],
 ];
+const NAV = LOCAL_AUTH ? ALL_NAV.filter((n) => n[3] !== "users") : ALL_NAV;
 
 const Sidebar = ({ onNav }) => (
   <nav className="flex flex-col gap-1 p-3">
@@ -33,10 +35,9 @@ const Pending = ({ email }) => (
   </div>
 );
 
-function AdminShell() {
+function ClerkAdmin() {
   const api = useAdminApi();
   const [me, setMe] = useState(null);
-  const [open, setOpen] = useState(false);
   const [verified, setVerified] = useState(false);
   const onVerified = useCallback(() => setVerified(true), []);
   useIdleLogout();
@@ -51,6 +52,11 @@ function AdminShell() {
   if (!me) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-500" data-testid="admin-loading">Loading dashboard…</div>;
   if (me.role !== "admin") return <Pending email={me.email} />;
   if (!verified) return <TwoFactorGate onVerified={onVerified} />;
+  return <Dashboard account={<UserButton />} />;
+}
+
+function Dashboard({ account }) {
+  const [open, setOpen] = useState(false);
   return (
     <div className="min-h-screen bg-slate-50 font-body text-slate-800" data-testid="admin-dashboard">
       <aside className="fixed inset-y-0 left-0 hidden w-60 border-r border-slate-200 bg-white lg:block">
@@ -66,7 +72,7 @@ function AdminShell() {
           <span className="text-sm font-semibold text-slate-900 lg:hidden">Trupti Admin</span>
           <div className="ml-auto flex items-center gap-4">
             <Link to="/" target="_blank" className="hidden items-center gap-1 text-sm text-slate-600 hover:text-blue-700 sm:flex" data-testid="admin-view-site-link">View website <ExternalLink className="h-3.5 w-3.5" /></Link>
-            <UserButton />
+            {account}
           </div>
         </header>
         {open && <div className="border-b border-slate-200 bg-white lg:hidden"><Sidebar onNav={() => setOpen(false)} /></div>}
@@ -76,10 +82,16 @@ function AdminShell() {
   );
 }
 
+function LocalAdmin() {
+  useLocalIdleLogout();
+  return <LocalAdminGate><Dashboard account={<LocalAccountButton />} /></LocalAdminGate>;
+}
+
 export default function AdminLayout() {
+  if (LOCAL_AUTH) return <LocalAdmin />;
   return (
     <>
-      <Show when="signed-in"><AdminShell /></Show>
+      <Show when="signed-in"><ClerkAdmin /></Show>
       <Show when="signed-out"><Navigate to="/sign-in" replace /></Show>
     </>
   );

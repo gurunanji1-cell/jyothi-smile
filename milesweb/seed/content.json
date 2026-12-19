@@ -1,0 +1,244 @@
+{
+  "settings": {
+    "about_en": "Trupti Dental Clinic in Kalaburagi offers professional, patient-focused dental care for the whole family. From routine checkups to advanced restorative and cosmetic treatments, every visit is guided by careful explanation, gentle handling and a commitment to your long-term oral health.",
+    "about_kn": "ಕಲಬುರಗಿಯ ತೃಪ್ತಿ ಡೆಂಟಲ್ ಕ್ಲಿನಿಕ್ ಇಡೀ ಕುಟುಂಬಕ್ಕೆ ವೃತ್ತಿಪರ, ರೋಗಿ-ಕೇಂದ್ರಿತ ದಂತ ಚಿಕಿತ್ಸೆಯನ್ನು ಒದಗಿಸುತ್ತದೆ. ಸಾಮಾನ್ಯ ತಪಾಸಣೆಯಿಂದ ಹಿಡಿದು ಸುಧಾರಿತ ಪುನಃಸ್ಥಾಪನೆ ಮತ್ತು ಸೌಂದರ್ಯ ಚಿಕಿತ್ಸೆಗಳವರೆಗೆ, ಪ್ರತಿಯೊಂದು ಭೇಟಿಯಲ್ಲೂ ಸ್ಪಷ್ಟ ವಿವರಣೆ, ಮೃದುವಾದ ಆರೈಕೆ ಮತ್ತು ನಿಮ್ಮ ದೀರ್ಘಕಾಲೀನ ಬಾಯಿಯ ಆರೋಗ್ಯಕ್ಕೆ ಬದ್ಧತೆ ಇರುತ್ತದೆ.",
+    "address": "Opp New Govt. Womens ITI, Main Road, MSK Mill Rd, Vasanth Nagar, Nagargum, Kalaburagi, Karnataka 585102",
+    "clinic_name": "Trupti Dental Clinic",
+    "dentist_bio_en": "Dr. Nagaraj B Gurunanji brings more than 25 years of professional dental experience to every patient at Trupti Dental Clinic. He believes in honest advice, clear communication and treatment plans that put the patient's comfort first.",
+    "dentist_bio_kn": "ಡಾ. ನಾಗರಾಜ್ ಬಿ ಗುರುನಂಜಿ ಅವರು 25 ಕ್ಕೂ ಹೆಚ್ಚು ವರ್ಷಗಳ ವೃತ್ತಿಪರ ದಂತ ವೈದ್ಯಕೀಯ ಅನುಭವವನ್ನು ಹೊಂದಿದ್ದಾರೆ. ಪ್ರಾಮಾಣಿಕ ಸಲಹೆ, ಸ್ಪಷ್ಟ ಸಂವಹನ ಮತ್ತು ರೋಗಿಯ ಆರಾಮಕ್ಕೆ ಮೊದಲ ಆದ್ಯತೆ ನೀಡುವ ಚಿಕಿತ್ಸಾ ಯೋಜನೆಗಳಲ್ಲಿ ಅವರು ನಂಬಿಕೆ ಇಟ್ಟಿದ್ದಾರೆ.",
+    "dentist_experience": "25+",
+    "dentist_name": "Dr. Nagaraj B Gurunanji",
+    "email": "[clinic-email@example.com]",
+    "map_query": "Trupti Dental Clinic and Implant Centre, MSK Mill Rd, Vasanth Nagar, Kalaburagi, Karnataka 585102",
+    "phone": "+91 97433 73007",
+    "tagline_en": "Your Smile, Our Priority",
+    "tagline_kn": "ನಿಮ್ಮ ನಗು, ನಮ್ಮ ಆದ್ಯತೆ",
+    "timings": [
+      {
+        "days": "Monday - Saturday",
+        "hours": "10:30 AM to 3:00 PM, 5:30 PM to 8:30 PM"
+      },
+      {
+        "days": "Sunday",
+        "hours": "10:30 AM to 1:00 PM (only by appointment)"
+      }
+    ],
+    "whatsapp": "+919743373007",
+    "announcement_en": "",
+    "announcement_kn": "",
+    "dentist_qualification": "",
+    "team_members": [
+      {
+        "name": "Dr. Manjula N Gurunanji",
+        "qualification": ""
+      },
+      {
+        "name": "Dr. Prajwal Horkeri",
+        "qualification": ""
+      }
+    ],
+    "dentist_photo_id": ""
+  },
+  "services": [
+    {
+      "id": "general-checkups",
+      "slug": "general-checkups",
+      "icon": "stethoscope",
+      "title_en": "General Dentistry and Dental Checkups",
+      "title_kn": "ಸಾಮಾನ್ಯ ದಂತ ಚಿಕಿತ್ಸೆ ಮತ್ತು ತಪಾಸಣೆ",
+      "desc_en": "Regular examinations to keep your teeth and gums healthy, catch problems early and plan any treatment you may need.",
+      "desc_kn": "ನಿಮ್ಮ ಹಲ್ಲು ಮತ್ತು ಒಸಡುಗಳನ್ನು ಆರೋಗ್ಯವಾಗಿಡಲು, ಸಮಸ್ಯೆಗಳನ್ನು ಬೇಗ ಗುರುತಿಸಲು ನಿಯಮಿತ ತಪಾಸಣೆ.",
+      "order": 0
+    },
+    {
+      "id": "root-canal",
+      "slug": "root-canal",
+      "icon": "activity",
+      "title_en": "Root Canal Treatment (RCT)",
+      "title_kn": "ರೂಟ್ ಕೆನಾಲ್ ಚಿಕಿತ್ಸೆ (RCT)",
+      "desc_en": "Saves a badly decayed or infected tooth by cleaning and sealing the inside of the tooth, relieving pain and preserving your natural tooth.",
+      "desc_kn": "ಹುಳುಕು ಅಥವಾ ಸೋಂಕಿತ ಹಲ್ಲಿನ ಒಳಭಾಗವನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ ಮುಚ್ಚುವ ಮೂಲಕ ನೈಸರ್ಗಿಕ ಹಲ್ಲನ್ನು ಉಳಿಸುವ ಚಿಕಿತ್ಸೆ.",
+      "order": 1
+    },
+    {
+      "id": "dental-implants",
+      "slug": "dental-implants",
+      "icon": "anchor",
+      "title_en": "Dental Implants",
+      "title_kn": "ದಂತ ಇಂಪ್ಲಾಂಟ್‌ಗಳು",
+      "desc_en": "A long-term option to replace missing teeth with a fixed, natural-looking tooth supported by an implant in the jaw.",
+      "desc_kn": "ಕಳೆದುಹೋದ ಹಲ್ಲುಗಳ ಬದಲಿಗೆ ದವಡೆಯಲ್ಲಿ ಇಂಪ್ಲಾಂಟ್ ಆಧಾರಿತ ಸ್ಥಿರ, ನೈಸರ್ಗಿಕವಾಗಿ ಕಾಣುವ ಹಲ್ಲು.",
+      "order": 2
+    },
+    {
+      "id": "cleaning-scaling",
+      "slug": "cleaning-scaling",
+      "icon": "sparkles",
+      "title_en": "Teeth Cleaning and Scaling",
+      "title_kn": "ಹಲ್ಲು ಸ್ವಚ್ಛಗೊಳಿಸುವಿಕೆ ಮತ್ತು ಸ್ಕೇಲಿಂಗ್",
+      "desc_en": "Professional removal of plaque and tartar that regular brushing cannot reach, for fresher breath and healthier gums.",
+      "desc_kn": "ಸಾಮಾನ್ಯ ಬ್ರಷ್ ಮಾಡುವಿಕೆಯಿಂದ ತೆಗೆಯಲಾಗದ ಪ್ಲೇಕ್ ಮತ್ತು ಟಾರ್ಟರ್ ಅನ್ನು ವೃತ್ತಿಪರವಾಗಿ ತೆಗೆಯುವುದು.",
+      "order": 3
+    },
+    {
+      "id": "teeth-whitening",
+      "slug": "teeth-whitening",
+      "icon": "sun",
+      "title_en": "Teeth Whitening",
+      "title_kn": "ಹಲ್ಲು ಬಿಳುಪುಗೊಳಿಸುವಿಕೆ",
+      "desc_en": "Safe, dentist-supervised whitening to brighten stained or discoloured teeth.",
+      "desc_kn": "ಕಲೆಯಾದ ಅಥವಾ ಬಣ್ಣಗೆಟ್ಟ ಹಲ್ಲುಗಳನ್ನು ವೈದ್ಯರ ಮೇಲ್ವಿಚಾರಣೆಯಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಬಿಳುಪುಗೊಳಿಸುವುದು.",
+      "order": 4
+    },
+    {
+      "id": "crowns-bridges",
+      "slug": "crowns-bridges",
+      "icon": "crown",
+      "title_en": "Dental Crowns and Bridges",
+      "title_kn": "ದಂತ ಕ್ರೌನ್ ಮತ್ತು ಬ್ರಿಡ್ಜ್‌ಗಳು",
+      "desc_en": "Crowns restore the strength and shape of damaged teeth; bridges fill gaps left by missing teeth.",
+      "desc_kn": "ಕ್ರೌನ್‌ಗಳು ಹಾನಿಗೊಳಗಾದ ಹಲ್ಲಿನ ಬಲ ಮತ್ತು ಆಕಾರವನ್ನು ಮರಳಿ ನೀಡುತ್ತವೆ; ಬ್ರಿಡ್ಜ್‌ಗಳು ಹಲ್ಲಿಲ್ಲದ ಜಾಗವನ್ನು ತುಂಬುತ್ತವೆ.",
+      "order": 5
+    },
+    {
+      "id": "tooth-extraction",
+      "slug": "tooth-extraction",
+      "icon": "scissors",
+      "title_en": "Tooth Extraction",
+      "title_kn": "ಹಲ್ಲು ತೆಗೆಯುವಿಕೆ",
+      "desc_en": "Gentle removal of teeth that cannot be saved, including wisdom teeth, with clear aftercare guidance.",
+      "desc_kn": "ಉಳಿಸಲಾಗದ ಹಲ್ಲುಗಳನ್ನು (ಬುದ್ಧಿ ಹಲ್ಲು ಸೇರಿದಂತೆ) ಮೃದುವಾಗಿ ತೆಗೆಯುವುದು ಮತ್ತು ನಂತರದ ಆರೈಕೆ ಮಾರ್ಗದರ್ಶನ.",
+      "order": 6
+    },
+    {
+      "id": "dentures",
+      "slug": "dentures",
+      "icon": "smile",
+      "title_en": "Dentures",
+      "title_kn": "ಕೃತಕ ಹಲ್ಲುಗಳು (ಡೆಂಚರ್)",
+      "desc_en": "Complete or partial removable dentures to restore your smile, chewing and speech.",
+      "desc_kn": "ನಗು, ಅಗಿಯುವಿಕೆ ಮತ್ತು ಮಾತನ್ನು ಮರಳಿ ನೀಡಲು ಪೂರ್ಣ ಅಥವಾ ಭಾಗಶಃ ತೆಗೆಯಬಹುದಾದ ಕೃತಕ ಹಲ್ಲುಗಳು.",
+      "order": 7
+    },
+    {
+      "id": "braces-orthodontics",
+      "slug": "braces-orthodontics",
+      "icon": "align-center",
+      "title_en": "Braces and Orthodontics",
+      "title_kn": "ಬ್ರೇಸಸ್ ಮತ್ತು ಆರ್ಥೊಡಾಂಟಿಕ್ಸ್",
+      "desc_en": "Treatment to straighten crooked teeth and correct bite problems for children and adults.",
+      "desc_kn": "ಮಕ್ಕಳು ಮತ್ತು ವಯಸ್ಕರಲ್ಲಿ ವಕ್ರ ಹಲ್ಲುಗಳನ್ನು ನೇರಗೊಳಿಸಲು ಮತ್ತು ಕಚ್ಚುವಿಕೆಯ ಸಮಸ್ಯೆ ಸರಿಪಡಿಸಲು ಚಿಕಿತ್ಸೆ.",
+      "order": 8
+    },
+    {
+      "id": "cosmetic-dentistry",
+      "slug": "cosmetic-dentistry",
+      "icon": "gem",
+      "title_en": "Cosmetic Dentistry",
+      "title_kn": "ಸೌಂದರ್ಯ ದಂತ ಚಿಕಿತ್ಸೆ",
+      "desc_en": "Treatments that improve the look of your smile, such as tooth-coloured fillings and smile corrections.",
+      "desc_kn": "ಹಲ್ಲಿನ ಬಣ್ಣದ ಫಿಲ್ಲಿಂಗ್ ಮತ್ತು ನಗು ಸುಧಾರಣೆಯಂತಹ ನಿಮ್ಮ ನಗುವಿನ ನೋಟವನ್ನು ಸುಧಾರಿಸುವ ಚಿಕಿತ್ಸೆಗಳು.",
+      "order": 9
+    },
+    {
+      "id": "childrens-dental-care",
+      "slug": "childrens-dental-care",
+      "icon": "baby",
+      "title_en": "Children's Dental Care",
+      "title_kn": "ಮಕ್ಕಳ ದಂತ ಆರೈಕೆ",
+      "desc_en": "Friendly, gentle dental care for children, focused on prevention and building healthy habits early.",
+      "desc_kn": "ತಡೆಗಟ್ಟುವಿಕೆ ಮತ್ತು ಆರೋಗ್ಯಕರ ಅಭ್ಯಾಸಗಳ ಮೇಲೆ ಗಮನ ಹರಿಸುವ ಮಕ್ಕಳ ಸ್ನೇಹಿ, ಮೃದು ದಂತ ಆರೈಕೆ.",
+      "order": 10
+    },
+    {
+      "id": "gum-disease",
+      "slug": "gum-disease",
+      "icon": "heart-pulse",
+      "title_en": "Gum Disease Treatment",
+      "title_kn": "ಒಸಡು ರೋಗ ಚಿಕಿತ್ಸೆ",
+      "desc_en": "Care for bleeding, swollen or receding gums to protect the foundation of your teeth.",
+      "desc_kn": "ರಕ್ತಸ್ರಾವ, ಊತ ಅಥವಾ ಹಿಂದೆ ಸರಿಯುತ್ತಿರುವ ಒಸಡುಗಳಿಗೆ ಆರೈಕೆ, ನಿಮ್ಮ ಹಲ್ಲುಗಳ ಅಡಿಪಾಯವನ್ನು ರಕ್ಷಿಸಲು.",
+      "order": 11
+    }
+  ],
+  "gallery": [
+    {
+      "id": "ffacecb1-e212-462f-8bfc-dbeda4681a93",
+      "src": "/gallery/prime.webp",
+      "image_id": "",
+      "caption": "Dr. Nagaraj B Gurunanji with a colleague in the treatment room at Trupti Dental Clinic",
+      "featured": true,
+      "order": 0,
+      "created_at": "2026-12-17T18:10:35.738163+00:00"
+    },
+    {
+      "id": "3fc60e7a-63c9-4324-95d8-d650fce04b53",
+      "src": "/gallery/6e.webp",
+      "image_id": "",
+      "caption": "Dental procedure in progress with the clinical team",
+      "featured": false,
+      "order": 1,
+      "created_at": "2026-12-17T18:10:35.738194+00:00"
+    },
+    {
+      "id": "dda38ea0-8b32-4b34-9575-287e0ad63f87",
+      "src": "/gallery/2.webp",
+      "image_id": "",
+      "caption": "Treatment room with dental chair and sterilisation equipment",
+      "featured": false,
+      "order": 2,
+      "created_at": "2026-12-17T18:10:35.738201+00:00"
+    },
+    {
+      "id": "4eeb2961-0436-4700-b174-00563d26ec80",
+      "src": "/gallery/1.webp",
+      "image_id": "",
+      "caption": "Dental chair and treatment unit beside the minor OT",
+      "featured": false,
+      "order": 3,
+      "created_at": "2026-12-17T18:10:35.738206+00:00"
+    },
+    {
+      "id": "8f24eb45-df30-4fc3-97e7-4b9e13a1b7f3",
+      "src": "/gallery/3.webp",
+      "image_id": "",
+      "caption": "Clinic corridor with frosted glass doors",
+      "featured": false,
+      "order": 4,
+      "created_at": "2026-12-17T18:10:35.738211+00:00"
+    }
+  ],
+  "testimonials": [],
+  "templates": [
+    {
+      "id": "6534a2bc-64aa-4302-8a4c-b982ff3473b8",
+      "name": "General enquiry response",
+      "body": "Hello [Patient Name],\nThank you for contacting Trupti Dental Clinic. We have received your enquiry and will be happy to help.\nPlease let us know a convenient time to call you, or reply here with your question.\n\nRegards,\n[Dentist Name]\nTrupti Dental Clinic\nKalaburagi, Karnataka.",
+      "order": 0
+    },
+    {
+      "id": "f3aaecd0-8314-4bcb-b25a-fb2aaf929514",
+      "name": "Appointment confirmation",
+      "body": "Dear [Patient Name],\nYour appointment at Trupti Dental Clinic is confirmed for [Date] at [Time].\nPlease arrive 10 minutes early. If you need to reschedule, kindly let us know.\n\nRegards,\n[Dentist Name]\nTrupti Dental Clinic\nKalaburagi, Karnataka.",
+      "order": 1
+    },
+    {
+      "id": "9013d2f3-c3d0-451a-8ee6-954c922da706",
+      "name": "Appointment reminder",
+      "body": "Dear [Patient Name],\nThis is a friendly reminder of your appointment at Trupti Dental Clinic on [Date] at [Time].\nWe look forward to seeing you.\n\nRegards,\n[Dentist Name]\nTrupti Dental Clinic\nKalaburagi, Karnataka.",
+      "order": 2
+    },
+    {
+      "id": "cc9beb65-a051-4537-85ad-48b52d6552d7",
+      "name": "Follow-up message",
+      "body": "Dear [Patient Name],\nWe hope you are doing well after your recent visit to Trupti Dental Clinic.\nIf you have any questions or discomfort, please contact the clinic and we will be happy to help.\n\nRegards,\n[Dentist Name]\nTrupti Dental Clinic\nKalaburagi, Karnataka.",
+      "order": 3
+    },
+    {
+      "id": "005a33a2-0134-4741-a80b-6639eb8b8353",
+      "name": "Thank-you message",
+      "body": "Dear [Patient Name],\nThank you for visiting Trupti Dental Clinic.\nWe appreciate your trust in us for your dental care.\nWishing you good health and a beautiful smile!\n\nRegards,\n[Dentist Name]\nTrupti Dental Clinic\nKalaburagi, Karnataka.",
+      "order": 4
+    }
+  ]
+}

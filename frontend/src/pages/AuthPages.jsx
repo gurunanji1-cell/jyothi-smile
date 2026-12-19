@@ -1,6 +1,7 @@
 import { SignIn, SignUp } from "@clerk/react";
 import { Link } from "react-router-dom";
 import { ToothMark } from "@/components/site/Logo";
+import { LocalSignInCard } from "@/admin/LocalAuth";
 
 const Shell = ({ children }) => (
   <div className="flex min-h-screen bg-slate-50 font-body">
@@ -20,4 +21,5 @@ const Shell = ({ children }) => (
 );
 
 export const SignInPage = () => <Shell><SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" withSignUp /></Shell>;
+export const LocalSignInPage = () => <Shell><LocalSignInCard /></Shell>;
 export const SignUpPage = () => <Shell><SignUp routing="path" path="/sign-up" signInUrl="/sign-in" /></Shell>;

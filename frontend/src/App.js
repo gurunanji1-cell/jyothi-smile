@@ -9,18 +9,21 @@ import Services from "@/pages/Services";
 import TechPage from "@/pages/TechSafety";
 import { Gallery, Testimonials } from "@/pages/GalleryTestimonials";
 import { FAQ, Contact, Privacy } from "@/pages/InfoPages";
-import { SignInPage, SignUpPage } from "@/pages/AuthPages";
+import { SignInPage, SignUpPage, LocalSignInPage } from "@/pages/AuthPages";
+import { LOCAL_AUTH } from "@/admin/LocalAuth";
 import AdminLayout from "@/admin/AdminLayout";
 import WebsiteSettings from "@/admin/WebsiteSettings";
 import { GalleryAdmin, TestimonialsAdmin, UsersAdmin } from "@/admin/ContentAdmin";
 import Patients from "@/admin/Patients";
+
+const AuthWrap = LOCAL_AUTH ? ({ children }) => children : ClerkAuthProvider;
 
 function App() {
   return (
     <LangProvider>
       <SiteProvider>
         <BrowserRouter>
-          <ClerkAuthProvider>
+          <AuthWrap>
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<Home />} />
@@ -34,18 +37,18 @@ function App() {
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="*" element={<Home />} />
               </Route>
-              <Route path="/sign-in/*" element={<SignInPage />} />
-              <Route path="/sign-up/*" element={<SignUpPage />} />
+              <Route path="/sign-in/*" element={LOCAL_AUTH ? <LocalSignInPage /> : <SignInPage />} />
+              {!LOCAL_AUTH && <Route path="/sign-up/*" element={<SignUpPage />} />}
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<Patients />} />
                 <Route path="whatsapp" element={<Patients />} />
                 <Route path="website" element={<WebsiteSettings />} />
                 <Route path="gallery" element={<GalleryAdmin />} />
                 <Route path="testimonials" element={<TestimonialsAdmin />} />
-                <Route path="users" element={<UsersAdmin />} />
+                {!LOCAL_AUTH && <Route path="users" element={<UsersAdmin />} />}
               </Route>
             </Routes>
-          </ClerkAuthProvider>
+          </AuthWrap>
         </BrowserRouter>
         <Toaster position="top-right" richColors />
       </SiteProvider>
