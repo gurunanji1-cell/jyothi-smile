@@ -74,6 +74,9 @@ _S = [
     ("gum-disease", "heart-pulse", "Gum Disease Treatment", "ಒಸಡು ರೋಗ ಚಿಕಿತ್ಸೆ",
      "Care for bleeding, swollen or receding gums to protect the foundation of your teeth.",
      "ರಕ್ತಸ್ರಾವ, ಊತ ಅಥವಾ ಹಿಂದೆ ಸರಿಯುತ್ತಿರುವ ಒಸಡುಗಳಿಗೆ ಆರೈಕೆ, ನಿಮ್ಮ ಹಲ್ಲುಗಳ ಅಡಿಪಾಯವನ್ನು ರಕ್ಷಿಸಲು."),
+    ("dental-aligners", "smile", "Dental Aligners", "ದಂತ ಅಲೈನರ್‌ಗಳು",
+     "Clear, removable aligners that gradually straighten teeth as a discreet alternative to traditional braces.",
+     "ಸಾಂಪ್ರದಾಯಿಕ ಬ್ರೇಸಸ್‌ಗೆ ಬದಲಾಗಿ, ಹಲ್ಲುಗಳನ್ನು ಕ್ರಮೇಣ ನೇರಗೊಳಿಸುವ ಪಾರದರ್ಶಕ, ತೆಗೆಯಬಹುದಾದ ಅಲೈನರ್‌ಗಳು."),
 ]
 
 DEFAULT_SERVICES = [
