@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdminApi, PageHeader } from "@/admin/shared";
 import { http, imageUrl } from "@/lib/api";
+import { shrinkImage, fmtSize } from "@/lib/shrinkImage";
 
 export function GalleryAdmin() {
   const api = useAdminApi();
@@ -22,9 +23,13 @@ export function GalleryAdmin() {
 
   const upload = async (files) => {
     setBusy(true);
+    let before = 0, after = 0;
     for (const file of files) {
+      const small = await shrinkImage(file);
+      before += file.size;
+      after += small.size;
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", small);
       fd.append("caption", caption);
       try {
         await api("post", "/admin/gallery", fd);
@@ -35,7 +40,7 @@ export function GalleryAdmin() {
     setBusy(false);
     setCaption("");
     fileRef.current.value = "";
-    toast.success("Gallery updated");
+    toast.success(after < before ? `Gallery updated — photos optimised (${fmtSize(before)} → ${fmtSize(after)})` : "Gallery updated");
     load();
   };
   const del = async (id) => {

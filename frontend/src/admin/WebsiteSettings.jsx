@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAdminApi, PageHeader } from "@/admin/shared";
 import { useSite } from "@/context/AppContext";
 import { imageUrl } from "@/lib/api";
+import { shrinkImage } from "@/lib/shrinkImage";
 import { ServiceIcon, ICON_NAMES } from "@/components/site/ServiceIcon";
 
 const F = ({ label, children, full }) => (
@@ -47,7 +48,7 @@ function SettingsForm() {
   };
   const uploadPhoto = async (file) => {
     const fd = new FormData();
-    fd.append("file", file);
+    fd.append("file", await shrinkImage(file));
     try {
       const r = await api("post", "/admin/dentist-photo", fd);
       setS({ ...s, dentist_photo_id: r.dentist_photo_id });
